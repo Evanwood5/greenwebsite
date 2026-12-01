@@ -3,7 +3,6 @@
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
-import AppShell from '@/components/layout/AppShell'
 import { sectionHeadingStyle, sectionSubStyle } from '@/lib/utils/settings'
 import { ProfileCard, NotificationsCard } from './components'
 
@@ -17,7 +16,7 @@ export default function AccountPage() {
   async function handleSignOut() { await signOut(); router.push('/') }
 
   return (
-    <AppShell>
+    <>
       <div style={{ maxWidth: '980px', margin: '0 auto' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '16px' }}>
           <div>
@@ -42,6 +41,6 @@ export default function AccountPage() {
 
         <NotificationsCard email={user?.email} />
       </div>
-    </AppShell>
+    </>
   )
 }

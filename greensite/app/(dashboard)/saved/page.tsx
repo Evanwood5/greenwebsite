@@ -1,9 +1,9 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
-import AppShell from '@/components/layout/AppShell'
-import { getSavedJobs, deleteSavedJob } from '@/lib/services/savedJobs'
+import { deleteSavedJob } from '@/lib/services/savedJobs'
+import { useResource, setResource } from '@/lib/utils/dataCache'
+import { savedJobsResource } from '@/lib/services/dashboardData'
 import { SavedJob, JobStatus } from '@/lib/types/saved'
 import { StatCard, JobsTable } from './components'
 
@@ -14,44 +14,29 @@ export default function SavedJobsPage()
   // declaring state (page memory)
   //---------------------------------------------------------------
   const { user } = useAuth()
-  const [jobs, setJobs] = useState<SavedJob[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
 
-  // Defines the fetch function — sets loading true, calls the database, stores the result in jobs, and catches any errors.
+  // Saved jobs are cached between tab switches (see lib/utils/dataCache.ts):
+  // returning to this page shows the last-loaded list immediately while a fresh
+  // copy loads in the background. `loading` is only true on the very first load.
   //---------------------------------------------------------------
-  const loadSaved = useCallback(async () => {
-    if (!user?.id) return
-    setLoading(true)
-    setError(null)
-    try {
-      const data = await getSavedJobs(user.id)
-      setJobs(data)
-    } catch (err: any) {
-      setError(err.message ?? 'Failed to load saved jobs')
-    } finally {
-      setLoading(false)
-    }
-  }, [user?.id])
-
-  // actually calling loadSaved when the page loads, and when the user changes (login/logout)
-  //----------------------------------------------------------------
-
-  useEffect(() => {
-    if (user?.id) loadSaved()
-    else setLoading(false)
-  }, [user?.id, loadSaved])
+  const savedRes = user?.id ? savedJobsResource(user.id) : null
+  const saved = useResource(savedRes)
+  const jobs: SavedJob[] = saved.data ?? []
+  const loading = !saved.loaded
+  const error = saved.error
+    ? ((saved.error as { message?: string }).message ?? 'Failed to load saved jobs')
+    : null
 
   // for handling status changes and deletions of saved jobs, updating the state accordingly (called in jobs table)
   //---------------------------------------------------------------
 
   const handleStatusChange = (savedJobId: number, status: JobStatus) => {
-    setJobs(prev => prev.map(j => j.saved_job_id === savedJobId ? { ...j, status } : j))
+    if (savedRes) setResource(savedRes, prev => (prev ?? []).map(j => j.saved_job_id === savedJobId ? { ...j, status } : j))
   }
 
   const handleDelete = async (savedJobId: number) => {
     await deleteSavedJob(savedJobId)
-    setJobs(prev => prev.filter(j => j.saved_job_id !== savedJobId))
+    if (savedRes) setResource(savedRes, prev => (prev ?? []).filter(j => j.saved_job_id !== savedJobId))
   }
 
 
@@ -68,7 +53,7 @@ export default function SavedJobsPage()
   // actual display of the page, including header, stat cards, error message, and jobs table (or loading state / empty state)
   //---------------------------------------------------------------
   return (
-    <AppShell>
+    <>
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
 
         {/* Header */}
@@ -110,6 +95,6 @@ export default function SavedJobsPage()
         )}
 
       </div>
-    </AppShell>
+    </>
   )
 }

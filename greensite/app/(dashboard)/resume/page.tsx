@@ -1,24 +1,25 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
-import AppShell from '@/components/layout/AppShell'
+import { useState } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import {
-  getPreferences,
-  getResumeStatus,
   removeResume,
   upsertPreference,
   deletePreference,
   getAccessToken,
 } from '@/lib/services/profile'
-import { getRecentMatchedJobs } from '@/lib/services/matches'
-import { fetchAllMichiganCities } from '@/lib/services/cities'
+import { useResource, loadResource, setResource } from '@/lib/utils/dataCache'
+import {
+  resumeUploadedResource,
+  preferencesResource,
+  resumeMatchesResource,
+  michiganCitiesResource,
+} from '@/lib/services/dashboardData'
 import {
   emptyPref,
   Preference,
   PreferenceId,
 } from '@/lib/types/settings'
-import { MatchedJob } from '@/lib/types/matches'
 import {
   PageHeader,
   ResumeCard,
@@ -29,64 +30,38 @@ import {
 export default function ResumePage() {
   const { user } = useAuth()
 
-  const [resumeUploaded, setResumeUploaded] = useState(false)
+  // Cached between tab switches (see lib/utils/dataCache.ts), so returning to
+  // this page shows the last-loaded data immediately.
+  const statusRes = user?.id ? resumeUploadedResource(user.id) : null
+  const prefsRes = user?.id ? preferencesResource(user.id) : null
+  const matchesRes = user?.id ? resumeMatchesResource(user.id) : null
+  const status = useResource(statusRes)
+  const prefs = useResource(prefsRes)
+  const matches = useResource(matchesRes)
+  const michiganCities = useResource(michiganCitiesResource).data ?? []
+
+  const resumeUploaded = status.data ?? false
+  const pref1 = prefs.data?.[1] ?? emptyPref
+  const pref2 = prefs.data?.[2] ?? emptyPref
+  const matchedJobs = matches.data ?? []
+  // Don't draw the "no resume / no preferences" state until we actually know.
+  const leftReady = status.loaded && prefs.loaded
+
   const [uploading, setUploading] = useState(false)
   const [removing, setRemoving] = useState(false)
 
-  const [pref1, setPref1] = useState<Preference>({ ...emptyPref })
-  const [pref2, setPref2] = useState<Preference>({ ...emptyPref })
   const [editingPref, setEditingPref] = useState<null | PreferenceId>(null)
   const [editDraft, setEditDraft] = useState<Preference>({ ...emptyPref })
   const [saving, setSaving] = useState(false)
   const [saveMsg, setSaveMsg] = useState('')
 
-  const [matchedJobs, setMatchedJobs] = useState<MatchedJob[]>([])
-  const [loadingJobs, setLoadingJobs] = useState(false)
-
-  const [michiganCities, setMichiganCities] = useState<string[]>([])
-
-  useEffect(() => {
-    fetchAllMichiganCities()
-      .then(setMichiganCities)
-      .catch(err => console.error('Failed to load cities:', err))
-  }, [])
-
-  const loadResumeStatus = useCallback(async () => {
-    if (!user?.id) return
-    const status = await getResumeStatus(user.id)
-    setResumeUploaded(status.resumeUploaded)
-  }, [user?.id])
-
-  const loadPreferences = useCallback(async () => {
-    if (!user?.id) return
-    const result = await getPreferences(user.id)
-    setPref1(result[1])
-    setPref2(result[2])
-  }, [user?.id])
-
-  const loadMatchedJobs = useCallback(async () => {
-    if (!user?.id) return
-    setLoadingJobs(true)
-    try {
-      setMatchedJobs(await getRecentMatchedJobs(user.id))
-    } catch (err) {
-      console.error('Error loading matched jobs:', err)
-    } finally {
-      setLoadingJobs(false)
-    }
-  }, [user?.id])
-
-  useEffect(() => {
-    if (user?.id) {
-      loadResumeStatus()
-      loadPreferences()
-      loadMatchedJobs()
-    }
-  }, [user?.id, loadResumeStatus, loadPreferences, loadMatchedJobs])
+  const setPref = (id: PreferenceId, pref: Preference) => {
+    if (prefsRes) setResource(prefsRes, prev => ({ ...(prev ?? { 1: emptyPref, 2: emptyPref }), [id]: pref }))
+  }
 
   const handleResumeUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (!file || !user?.id) return
+    if (!file || !user?.id || !statusRes) return
     setUploading(true)
     try {
       const token = await getAccessToken()
@@ -99,7 +74,7 @@ export default function ResumePage() {
         body: formData,
         headers: { Authorization: `Bearer ${token}` },
       })
-      await loadResumeStatus()
+      await loadResource(statusRes)
     } catch (err) {
       console.error('Upload error:', err)
     } finally {
@@ -108,11 +83,11 @@ export default function ResumePage() {
   }
 
   const handleRemoveResume = async () => {
-    if (!user?.id) return
+    if (!user?.id || !statusRes) return
     setRemoving(true)
     try {
       await removeResume(user.id)
-      setResumeUploaded(false)
+      setResource(statusRes, () => false)
     } catch (err) {
       console.error('Remove error:', err)
     } finally {
@@ -129,15 +104,14 @@ export default function ResumePage() {
   const cancelEdit = () => { setEditingPref(null); setSaveMsg('') }
 
   const savePreference = async (id: PreferenceId) => {
-    if (!user?.id) return
+    if (!user?.id || !matchesRes) return
     setSaving(true); setSaveMsg('')
     try {
       await upsertPreference(user.id, id, editDraft)
-      if (id === 1) setPref1({ ...editDraft })
-      else setPref2({ ...editDraft })
+      setPref(id, { ...editDraft })
       setSaveMsg('Saved!')
       setTimeout(() => { setEditingPref(null); setSaveMsg('') }, 1000)
-      await loadMatchedJobs()
+      await loadResource(matchesRes)
     } catch (err) {
       console.error('Save error:', err)
       setSaveMsg('Failed to save')
@@ -149,8 +123,7 @@ export default function ResumePage() {
   const removePref = async (id: PreferenceId) => {
     if (!user?.id) return
     await deletePreference(user.id, id)
-    if (id === 1) setPref1({ ...emptyPref })
-    else setPref2({ ...emptyPref })
+    setPref(id, { ...emptyPref })
     if (editingPref === id) setEditingPref(null)
   }
 
@@ -166,7 +139,7 @@ export default function ResumePage() {
   ]
 
   return (
-    <AppShell>
+    <>
       <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
 
         <PageHeader />
@@ -175,6 +148,9 @@ export default function ResumePage() {
 
           {/* Left — resume upload + preferences */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {!leftReady ? (
+              <LoadingBlocks heights={[96, 150, 150]} />
+            ) : (<>
             <ResumeCard
               resumeUploaded={resumeUploaded}
               uploading={uploading}
@@ -202,17 +178,29 @@ export default function ResumePage() {
                 onDraftChange={setEditDraft}
               />
             ))}
+            </>)}
           </div>
 
           {/* Right — matched jobs */}
           <MatchedJobsPanel
             jobs={matchedJobs}
-            loading={loadingJobs}
+            loading={!matches.loaded || !status.loaded}
             resumeUploaded={resumeUploaded}
           />
 
         </div>
       </div>
-    </AppShell>
+    </>
+  )
+}
+
+// Plain placeholder cards shown only on the very first load.
+function LoadingBlocks({ heights }: { heights: number[] }) {
+  return (
+    <>
+      {heights.map((h, i) => (
+        <div key={i} style={{ height: h, background: 'var(--surface-raised)', border: '1px solid rgb(var(--ink-rgb) / 0.06)', borderRadius: '4px' }} />
+      ))}
+    </>
   )
 }

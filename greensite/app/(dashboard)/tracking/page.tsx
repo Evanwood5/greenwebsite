@@ -1,15 +1,18 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
-import AppShell from '@/components/layout/AppShell'
+import { useState, useEffect } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
+import { useResource, loadResource, setResource } from '@/lib/utils/dataCache'
+import {
+  trackedCompaniesResource,
+  trackedMatchesResource,
+  companyOptionsResource,
+} from '@/lib/services/dashboardData'
 import { fetchSubfields } from '@/lib/services/fields'
 import { fetchCompanyCities } from '@/lib/services/cities'
 import {
-  listTrackedCompanies,
   createTrackedCompany,
   deleteTrackedCompany,
-  getMatchedJobs,
 } from '@/lib/services/tracking'
 import {
   MAX_TRACKED,
@@ -18,7 +21,6 @@ import {
   EMPTY_FILTERS,
   DropdownOption,
 } from '@/lib/types/tracking'
-import { Job } from '@/lib/types/jobs'
 import {
   TrackCompanyCard,
   TrackedList,
@@ -31,60 +33,28 @@ export default function TrackingPage() {
   const { user } = useAuth()
   const [company, setCompany] = useState('')
   const [companyValid, setCompanyValid] = useState(false)
-  const [companyOptions, setCompanyOptions] = useState<string[]>([])
-  const [companyLoading, setCompanyLoading] = useState(true)
   const [filters, setFilters] = useState<TrackingFilters>(EMPTY_FILTERS)
-  const [tracked, setTracked] = useState<TrackedCompany[]>([])
   const [error, setError] = useState('')
-  const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [matchedJobs, setMatchedJobs] = useState<Job[]>([])
-  const [loadingJobs, setLoadingJobs] = useState(false)
   const [companyCities, setCompanyCities] = useState<string[]>([])
 
-  useEffect(() => {
-    let cancelled = false
-    ;(async () => {
-      try {
-        const res = await fetch('/api/companies/list')
-        const data = await res.json()
-        if (!cancelled) {
-          setCompanyOptions(Array.isArray(data?.companies) ? data.companies.filter((c: string) => typeof c === 'string') : [])
-        }
-      } catch {
-        if (!cancelled) setCompanyOptions([])
-      } finally {
-        if (!cancelled) setCompanyLoading(false)
-      }
-    })()
-    return () => { cancelled = true }
-  }, [])
+  // Cached between tab switches (see lib/utils/dataCache.ts), so returning to
+  // this page shows the last-loaded data immediately.
+  const trackedRes = user?.id ? trackedCompaniesResource(user.id) : null
+  const matchesRes = user?.id ? trackedMatchesResource(user.id) : null
+  const trackedState = useResource(trackedRes)
+  const matchesState = useResource(matchesRes)
+  const companyOptionsState = useResource(companyOptionsResource)
 
-  const loadMatches = useCallback(async (entries: TrackedCompany[]) => {
-    if (!user?.id) return
-    if (entries.length === 0) { setMatchedJobs([]); return }
-    setLoadingJobs(true)
-    try {
-      const jobs = await getMatchedJobs(user.id, entries)
-      setMatchedJobs(jobs)
-    } catch (err) { console.error('Error loading matched jobs:', err) }
-    finally { setLoadingJobs(false) }
-  }, [user?.id])
+  const tracked: TrackedCompany[] = trackedState.data ?? []
+  const matchedJobs = matchesState.data ?? []
+  const companyOptions = companyOptionsState.data ?? []
+  const companyLoading = !companyOptionsState.loaded
 
-  const loadTracking = useCallback(async () => {
-    if (!user?.id) return
-    setLoading(true)
-    try {
-      const data = await listTrackedCompanies(user.id)
-      setTracked(data)
-      if (data.length > 0) loadMatches(data)
-    } catch (err) { console.error('Error loading tracking:', err) }
-    finally { setLoading(false) }
-  }, [user?.id, loadMatches])
-
-  useEffect(() => {
-    if (user?.id) loadTracking()
-  }, [user?.id, loadTracking])
+  // Re-fetch the job list after the set of tracked companies changes.
+  const refreshMatches = () => {
+    if (matchesRes) loadResource(matchesRes).catch(err => console.error('Error loading matched jobs:', err))
+  }
 
   useEffect(() => {
     if (!companyValid || !company) {
@@ -148,7 +118,8 @@ export default function TrackingPage() {
     setSaving(true)
     try {
       const created = await createTrackedCompany(user.id, name, filters)
-      setTracked(prev => [created, ...prev])
+      if (trackedRes) setResource(trackedRes, prev => [created, ...(prev ?? [])])
+      refreshMatches()
       setCompany('')
       setCompanyValid(false)
       setFilters(EMPTY_FILTERS)
@@ -161,14 +132,13 @@ export default function TrackingPage() {
     if (!user?.id) return
     try {
       await deleteTrackedCompany(user.id, id)
-      const next = tracked.filter(t => t.id !== id)
-      setTracked(next)
-      loadMatches(next)
+      if (trackedRes) setResource(trackedRes, prev => (prev ?? []).filter(t => t.id !== id))
+      refreshMatches()
     } catch (err) { console.error('Error removing tracking:', err) }
   }
 
   return (
-    <AppShell>
+    <>
       <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
 
         {/* Header */}
@@ -211,14 +181,14 @@ export default function TrackingPage() {
               />
             )}
 
-            <TrackedList tracked={tracked} loading={loading} max={MAX_TRACKED} onRemove={handleRemove} />
+            <TrackedList tracked={tracked} loading={!trackedState.loaded} max={MAX_TRACKED} onRemove={handleRemove} />
           </div>
 
           {/* Right — matched jobs */}
-          <MatchedJobsPanel jobs={matchedJobs} loading={loadingJobs} trackedCount={tracked.length} />
+          <MatchedJobsPanel jobs={matchedJobs} loading={!trackedState.loaded || !matchesState.loaded} trackedCount={tracked.length} />
 
         </div>
       </div>
-    </AppShell>
+    </>
   )
 }

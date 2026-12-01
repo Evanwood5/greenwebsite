@@ -8,8 +8,9 @@ import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/db/supabase'
 import { TermsGate } from './TermsGate'
 import { needsTermsAcceptance } from '@/lib/utils/terms'
-import { countTrackedJobs } from '@/lib/services/tracking'
-import { getRecentMatchedJobs } from '@/lib/services/matches'
+import { useResource } from '@/lib/utils/dataCache'
+import { markViewed, useLastViewed } from '@/lib/utils/lastViewed'
+import { preloadDashboard, resumeMatchesResource, trackedMatchesResource } from '@/lib/services/dashboardData'
 import {
   readDashboardTheme,
   setDashboardTheme,
@@ -17,12 +18,8 @@ import {
   type DashboardTheme,
 } from '@/lib/utils/dashboardTheme'
 
-// Sidebar items that show a count badge. Each count uses the same function its
-// page uses to build its job list, so the badge always matches the page.
-const BADGE_SOURCES: Record<string, (userId: string) => Promise<number>> = {
-  '/resume':   async (userId) => (await getRecentMatchedJobs(userId)).length,
-  '/tracking': countTrackedJobs,
-}
+// Sidebar pages that show an "unseen jobs" badge.
+const BADGE_PAGES = ['/resume', '/tracking']
 
 const badgeStyle: React.CSSProperties = {
   minWidth: '20px',
@@ -177,7 +174,37 @@ export default function AppShell({ children }: AppShellProps) {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [showTermsGate, setShowTermsGate] = useState(false)
   const profileMenuRef = useRef<HTMLDivElement>(null)
-  const [badges, setBadges] = useState<Record<string, number>>({})
+
+  // Badges show how many jobs on the Resume / Tracking pages the user hasn't
+  // seen yet: jobs in that page's list matched after their last visit. They
+  // read the same cached lists the pages display, so they never exceed them.
+  const resumeMatches = useResource(user?.id ? resumeMatchesResource(user.id) : null)
+  const trackedMatches = useResource(user?.id ? trackedMatchesResource(user.id) : null)
+  const resumeLastViewed = useLastViewed(user?.id, '/resume')
+  const trackingLastViewed = useLastViewed(user?.id, '/tracking')
+  const countUnseen = (jobs: { matched_at: string }[] | undefined, lastViewed: string | null) => {
+    const seenUntil = lastViewed ? Date.parse(lastViewed) : -Infinity
+    return jobs?.filter(j => Date.parse(j.matched_at) > seenUntil).length
+  }
+  const badges: Record<string, number | undefined> = {
+    '/resume': countUnseen(resumeMatches.data, resumeLastViewed),
+    '/tracking': countUnseen(trackedMatches.data, trackingLastViewed),
+  }
+
+  // Opening Resume or Tracking marks its jobs as seen (badge resets to 0). We
+  // mark again on leaving, so jobs that arrive while the page is open count as
+  // seen too.
+  useEffect(() => {
+    const userId = user?.id
+    if (!userId || !BADGE_PAGES.includes(pathname)) return
+    markViewed(userId, pathname)
+    return () => markViewed(userId, pathname)
+  }, [user?.id, pathname])
+
+  // Load Resume/Tracking/Saved data up front so those tabs open fully drawn.
+  useEffect(() => {
+    if (user?.id) preloadDashboard(user.id)
+  }, [user?.id])
 
   useEffect(() => {
     if (!user?.id) return
@@ -192,19 +219,6 @@ export default function AppShell({ children }: AppShellProps) {
         }
       })
   }, [user?.id])
-
-  // Refresh the badge counts on each page change, so e.g. tracking a new
-  // company is reflected once you navigate.
-  useEffect(() => {
-    if (!user?.id) return
-    let cancelled = false
-    for (const [href, count] of Object.entries(BADGE_SOURCES)) {
-      count(user.id)
-        .then(n => { if (!cancelled) setBadges(prev => ({ ...prev, [href]: n })) })
-        .catch(err => console.error(`Badge count for ${href} failed:`, err))
-    }
-    return () => { cancelled = true }
-  }, [user?.id, pathname])
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -484,7 +498,7 @@ export default function AppShell({ children }: AppShellProps) {
                 {section.items.map((item) => {
               const Icon = item.icon
               const isActive = pathname === item.href
-              const hasBadge = item.href in BADGE_SOURCES
+              const hasBadge = badges[item.href] !== undefined  // hidden until first count arrives
               const badgeCount = badges[item.href] ?? 0
               const badgeText = badgeCount > 99 ? '99+' : String(badgeCount)
 

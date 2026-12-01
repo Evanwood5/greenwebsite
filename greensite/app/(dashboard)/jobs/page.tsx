@@ -2,10 +2,11 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
-import AppShell from '@/components/layout/AppShell'
 import JobList from '@/components/jobs/JobList'
 import { getFieldMaps, resolveFieldIds, fetchJobs, countJobsSince } from '@/lib/services/jobs'
 import { getSavedJobIds, toggleJobSaved } from '@/lib/services/savedJobs'
+import { loadResource } from '@/lib/utils/dataCache'
+import { savedJobsResource } from '@/lib/services/dashboardData'
 import { fetchListedJobCities } from '@/lib/services/cities'
 import { JOBS_PER_PAGE, Job, FilterOptions, EMPTY_FILTERS } from '@/lib/types/jobs'
 import { StatCard, FilterPanel, ErrorBanner, LoadMoreButton } from './components'
@@ -72,6 +73,8 @@ export default function JobsPage() {
     })
     try {
       await toggleJobSaved(user.id, jobId, willBeSaved)
+      // Refresh the cached Saved list so the Saved tab is already up to date.
+      loadResource(savedJobsResource(user.id)).catch(() => {})
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to update saved job')
     }
@@ -191,16 +194,16 @@ export default function JobsPage() {
 
   if (authLoading) {
     return (
-      <AppShell>
+      <>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '200px', color: 'var(--palette-neutral-450)' }}>
           Loading...
         </div>
-      </AppShell>
+      </>
     )
   }
 
   return (
-    <AppShell>
+    <>
       <div style={{ display: 'flex', gap: '20px', maxWidth: '1300px', margin: '0 auto', alignItems: 'flex-start' }}>
 
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -241,6 +244,6 @@ export default function JobsPage() {
         />
 
       </div>
-    </AppShell>
+    </>
   )
 }
