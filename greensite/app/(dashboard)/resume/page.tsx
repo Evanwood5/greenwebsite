@@ -11,15 +11,14 @@ import {
   deletePreference,
   getAccessToken,
 } from '@/lib/services/profile'
-import { getRecentMatchRows } from '@/lib/services/matches'
-import { fetchJobsByIds } from '@/lib/services/jobs'
+import { getRecentMatchedJobs } from '@/lib/services/matches'
 import { fetchAllMichiganCities } from '@/lib/services/cities'
 import {
   emptyPref,
   Preference,
   PreferenceId,
 } from '@/lib/types/settings'
-import { MatchedJob, mergeMatchedJobs } from '@/lib/types/matches'
+import { MatchedJob } from '@/lib/types/matches'
 import {
   PageHeader,
   ResumeCard,
@@ -69,9 +68,7 @@ export default function ResumePage() {
     if (!user?.id) return
     setLoadingJobs(true)
     try {
-      const rows = await getRecentMatchRows(user.id)
-      const jobs = await fetchJobsByIds(rows.map(r => r.job_id))
-      setMatchedJobs(mergeMatchedJobs(rows, jobs))
+      setMatchedJobs(await getRecentMatchedJobs(user.id))
     } catch (err) {
       console.error('Error loading matched jobs:', err)
     } finally {

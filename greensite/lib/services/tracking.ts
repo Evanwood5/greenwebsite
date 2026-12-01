@@ -57,6 +57,8 @@ export async function deleteTrackedCompany(userId: string, id: string): Promise<
   if (error) throw error
 }
 
+// Jobs shown on the Tracking page: matches from the last MATCH_WINDOW_DAYS for
+// companies the user still tracks.
 export async function getMatchedJobs(userId: string, tracked: TrackedCompany[]): Promise<Job[]> {
   if (tracked.length === 0) return []
 
@@ -84,4 +86,11 @@ export async function getMatchedJobs(userId: string, tracked: TrackedCompany[]):
       company.includes(name) || name.includes(company),
     )
   })
+}
+
+// Number of jobs listed on the Tracking page (used by the sidebar badge).
+export async function countTrackedJobs(userId: string): Promise<number> {
+  const tracked = await listTrackedCompanies(userId)
+  const jobs = await getMatchedJobs(userId, tracked)
+  return jobs.length
 }
