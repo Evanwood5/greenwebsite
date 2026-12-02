@@ -1,13 +1,12 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
-import AppShell from '@/components/layout/AppShell'
 import { sectionHeadingStyle, sectionSubStyle } from '@/lib/utils/settings'
 import { ProfileCard, NotificationsCard } from './components'
 
-export default function SettingsPage() {
+export default function AccountPage() {
   const { user, signOut } = useAuth()
   const router = useRouter()
   useEffect(() => {}, [])
@@ -17,11 +16,11 @@ export default function SettingsPage() {
   async function handleSignOut() { await signOut(); router.push('/') }
 
   return (
-    <AppShell>
+    <>
       <div style={{ maxWidth: '980px', margin: '0 auto' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '16px' }}>
           <div>
-            <h1 style={{ color: 'var(--text-strong)', fontSize: '18px', fontWeight: 600, marginBottom: '2px', letterSpacing: '-0.02em' }}>Settings</h1>
+            <h1 style={{ color: 'var(--text-strong)', fontSize: '18px', fontWeight: 600, marginBottom: '2px', letterSpacing: '-0.02em' }}>Account</h1>
             <p style={{ color: 'var(--text-muted)', fontSize: '12px' }}>Manage your account and notifications</p>
           </div>
           <button onClick={handleSignOut} style={{ display: 'flex', alignItems: 'center', gap: '7px', padding: '8px 14px', background: 'transparent', border: '1px solid rgb(var(--palette-red-400-rgb) / 0.3)', borderRadius: '4px', color: 'var(--text-danger)', fontSize: '13px', fontWeight: 500, cursor: 'pointer', flexShrink: 0 }}
@@ -42,6 +41,6 @@ export default function SettingsPage() {
 
         <NotificationsCard email={user?.email} />
       </div>
-    </AppShell>
+    </>
   )
 }

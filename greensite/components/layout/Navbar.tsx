@@ -118,7 +118,7 @@ export default function Navbar() {
               </Link>
 
               <Link
-                href="/settings"
+                href="/account"
                 className="flex items-center justify-center w-9 h-9 rounded-lg transition-all duration-200 hover:bg-white/[0.08] cursor-pointer"
                 style={{ background: 'rgb(var(--palette-forest-800-rgb) / 0.06)', border: '1px solid var(--border-default)' }}
               >

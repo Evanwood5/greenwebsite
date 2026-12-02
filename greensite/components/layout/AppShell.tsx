@@ -8,6 +8,9 @@ import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/db/supabase'
 import { TermsGate } from './TermsGate'
 import { needsTermsAcceptance } from '@/lib/utils/terms'
+import { useResource } from '@/lib/utils/dataCache'
+import { markViewed, useLastViewed } from '@/lib/utils/lastViewed'
+import { preloadDashboard, resumeMatchesResource, trackedMatchesResource } from '@/lib/services/dashboardData'
 import {
   readDashboardTheme,
   setDashboardTheme,
@@ -15,9 +18,24 @@ import {
   type DashboardTheme,
 } from '@/lib/utils/dashboardTheme'
 
-const BADGE_COLORS: Record<string, { bg: string; text: string; border: string; shadow: string }> = {
-  '/resume':   { bg: 'rgb(var(--palette-red-500-rgb) / 0.15)',   text: 'var(--palette-red-500)', border: 'rgb(var(--palette-red-500-rgb) / 0.35)',   shadow: 'var(--surface-panel)' },
-  '/tracking': { bg: 'rgb(var(--palette-violet-500-rgb) / 0.18)',  text: 'var(--text-violet)', border: 'rgb(var(--palette-violet-500-rgb) / 0.45)',  shadow: 'var(--surface-panel)' },
+// Sidebar pages that show an "unseen jobs" badge.
+const BADGE_PAGES = ['/resume', '/tracking']
+
+const badgeStyle: React.CSSProperties = {
+  minWidth: '20px',
+  height: '20px',
+  borderRadius: '5px',
+  background: 'var(--surface-active)',
+  color: 'var(--text-secondary)',
+  border: '1px solid var(--border-default)',
+  fontSize: '11px',
+  fontWeight: 600,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  padding: '0 6px',
+  lineHeight: 1,
+  fontVariantNumeric: 'tabular-nums',
 }
 
 function BriefcaseIcon({ size = 18 }: { size?: number }) {
@@ -57,11 +75,11 @@ function BookmarkIcon({ size = 18 }: { size?: number }) {
   )
 }
 
-function GearIcon({ size = 18 }: { size?: number }) {
+function SearchIcon({ size = 18 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="3"/>
-      <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+      <circle cx="11" cy="11" r="8"/>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"/>
     </svg>
   )
 }
@@ -80,15 +98,6 @@ function ChevronsRightIcon({ size = 16 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <polyline points="13 17 18 12 13 7"/>
       <polyline points="6 17 11 12 6 7"/>
-    </svg>
-  )
-}
-
-function EyeIcon({ size = 18 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-      <circle cx="12" cy="12" r="3"/>
     </svg>
   )
 }
@@ -141,14 +150,14 @@ const navSections = [
     header: 'Custom',
     items: [
       { label: 'Resume', href: '/resume', icon: FileTextIcon },
-      { label: 'Tracking', href: '/tracking', icon: EyeIcon },
+      { label: 'Tracking', href: '/tracking', icon: SearchIcon },
       { label: 'Saved', href: '/saved', icon: BookmarkIcon },
     ],
   },
   {
     header: 'Settings',
     items: [
-      { label: 'Settings', href: '/settings', icon: GearIcon },
+      { label: 'Account', href: '/account', icon: UserIcon },
     ],
   },
 ]
@@ -165,10 +174,37 @@ export default function AppShell({ children }: AppShellProps) {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [showTermsGate, setShowTermsGate] = useState(false)
   const profileMenuRef = useRef<HTMLDivElement>(null)
-  const [badges, setBadges] = useState<Record<string, number>>({
-    '/resume': 0,
-    '/tracking': 0,
-  })
+
+  // Badges show how many jobs on the Resume / Tracking pages the user hasn't
+  // seen yet: jobs in that page's list matched after their last visit. They
+  // read the same cached lists the pages display, so they never exceed them.
+  const resumeMatches = useResource(user?.id ? resumeMatchesResource(user.id) : null)
+  const trackedMatches = useResource(user?.id ? trackedMatchesResource(user.id) : null)
+  const resumeLastViewed = useLastViewed(user?.id, '/resume')
+  const trackingLastViewed = useLastViewed(user?.id, '/tracking')
+  const countUnseen = (jobs: { matched_at: string }[] | undefined, lastViewed: string | null) => {
+    const seenUntil = lastViewed ? Date.parse(lastViewed) : -Infinity
+    return jobs?.filter(j => Date.parse(j.matched_at) > seenUntil).length
+  }
+  const badges: Record<string, number | undefined> = {
+    '/resume': countUnseen(resumeMatches.data, resumeLastViewed),
+    '/tracking': countUnseen(trackedMatches.data, trackingLastViewed),
+  }
+
+  // Opening Resume or Tracking marks its jobs as seen (badge resets to 0). We
+  // mark again on leaving, so jobs that arrive while the page is open count as
+  // seen too.
+  useEffect(() => {
+    const userId = user?.id
+    if (!userId || !BADGE_PAGES.includes(pathname)) return
+    markViewed(userId, pathname)
+    return () => markViewed(userId, pathname)
+  }, [user?.id, pathname])
+
+  // Load Resume/Tracking/Saved data up front so those tabs open fully drawn.
+  useEffect(() => {
+    if (user?.id) preloadDashboard(user.id)
+  }, [user?.id])
 
   useEffect(() => {
     if (!user?.id) return
@@ -183,29 +219,6 @@ export default function AppShell({ children }: AppShellProps) {
         }
       })
   }, [user?.id])
-
-  useEffect(() => {
-    if (!user?.id) return
-    const lastViewed = localStorage.getItem('customJobsLastViewed') ?? new Date(0).toISOString()
-    supabase
-      .from('user_job_matches')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', user.id)
-      .gt('created_at', lastViewed)
-      .then(({ count }) => {
-        setBadges(prev => ({ ...prev, '/resume': count ?? 0 }))
-      })
-  }, [user?.id])
-
-  useEffect(() => {
-    if (pathname === '/resume') {
-      localStorage.setItem('customJobsLastViewed', new Date().toISOString())
-      setBadges(prev => ({ ...prev, '/resume': 0 }))
-    } else if (pathname === '/tracking') {
-      localStorage.setItem('trackingLastViewed', new Date().toISOString())
-      setBadges(prev => ({ ...prev, '/tracking': 0 }))
-    }
-  }, [pathname])
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -403,7 +416,7 @@ export default function AppShell({ children }: AppShellProps) {
                 <p style={{ color: 'rgb(var(--ink-rgb) / 0.4)', fontSize: '11px', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user?.email}</p>
               </div>
               <Link
-                href="/settings"
+                href="/account"
                 onClick={() => setProfileMenuOpen(false)}
                 style={{
                   display: 'flex',
@@ -417,8 +430,8 @@ export default function AppShell({ children }: AppShellProps) {
                 onMouseOver={(e) => (e.currentTarget.style.background = 'rgb(var(--ink-rgb) / 0.05)')}
                 onMouseOut={(e) => (e.currentTarget.style.background = 'transparent')}
               >
-                <GearIcon size={14} />
-                Settings
+                <UserIcon size={14} />
+                Account
               </Link>
               <button
                 onClick={handleSignOut}
@@ -485,8 +498,9 @@ export default function AppShell({ children }: AppShellProps) {
                 {section.items.map((item) => {
               const Icon = item.icon
               const isActive = pathname === item.href
+              const hasBadge = badges[item.href] !== undefined  // hidden until first count arrives
               const badgeCount = badges[item.href] ?? 0
-              const badgeColor = BADGE_COLORS[item.href]
+              const badgeText = badgeCount > 99 ? '99+' : String(badgeCount)
 
               return (
                 <Link
@@ -525,55 +539,29 @@ export default function AppShell({ children }: AppShellProps) {
                 >
                   <div style={{ flexShrink: 0, position: 'relative' }}>
                     <Icon size={18} />
-                    {collapsed && badgeColor && (
+                    {collapsed && hasBadge && (
                       <span style={{
+                        ...badgeStyle,
                         position: 'absolute',
-                        top: '-5px',
-                        right: '-5px',
-                        minWidth: '14px',
-                        height: '14px',
-                        borderRadius: '7px',
-                        background: badgeColor.bg,
-                        color: badgeColor.text,
-                        border: `1px solid ${badgeColor.border}`,
+                        top: '-6px',
+                        right: '-8px',
+                        minWidth: '15px',
+                        height: '15px',
+                        borderRadius: '4px',
                         fontSize: '9px',
-                        fontWeight: 700,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
                         padding: '0 3px',
-                        lineHeight: 1,
-                        boxShadow: `0 0 0 1.5px ${badgeColor.shadow}`,
+                        boxShadow: '0 0 0 1.5px var(--surface-panel)',
                       }}>
-                        {badgeCount > 99 ? '99+' : badgeCount}
+                        {badgeText}
                       </span>
                     )}
                   </div>
 
                   {!collapsed && item.label}
 
-                  {!collapsed && badgeColor && (
-                    <span style={{
-                      position: 'absolute',
-                      top: '-7px',
-                      right: '-6px',
-                      minWidth: '18px',
-                      height: '18px',
-                      borderRadius: '9px',
-                      background: badgeColor.bg,
-                      color: badgeColor.text,
-                      border: `1px solid ${badgeColor.border}`,
-                      fontSize: '10px',
-                      fontWeight: 700,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      padding: '0 5px',
-                      lineHeight: 1,
-                      boxShadow: `0 0 0 2px ${badgeColor.shadow}`,
-                      zIndex: 1,
-                    }}>
-                      {badgeCount > 99 ? '99+' : badgeCount}
+                  {!collapsed && hasBadge && (
+                    <span style={{ ...badgeStyle, marginLeft: 'auto' }}>
+                      {badgeText}
                     </span>
                   )}
                 </Link>

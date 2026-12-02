@@ -8,11 +8,11 @@ import { TrackedCompany } from '@/lib/types/tracking'
 import { Job } from '@/lib/types/jobs'
 import { DarkJobCard } from '@/components/jobs/JobList'
 
-export function EyeIcon({ size = 16 }: { size?: number }) {
+export function SearchIcon({ size = 16 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-      <circle cx="12" cy="12" r="3" />
+      <circle cx="11" cy="11" r="8" />
+      <line x1="21" y1="21" x2="16.65" y2="16.65" />
     </svg>
   )
 }
@@ -647,7 +647,7 @@ export function TrackCompanyCard({
             color: canTrack ? 'var(--text-secondary)' : 'var(--text-muted)',
             fontSize: '12px', fontWeight: 600, cursor: canTrack && !saving ? 'pointer' : 'not-allowed', transition: 'all 150ms',
           }}>
-          <EyeIcon size={13} />
+          <SearchIcon size={13} />
           {saving ? 'Saving...' : 'Track Company'}
         </button>
       </div>
@@ -673,7 +673,7 @@ export function TrackedList({ tracked, loading, max, onRemove }: {
         </div>
       ) : tracked.length === 0 ? (
         <div style={{ background: 'var(--surface-raised)', border: '1px solid rgb(var(--ink-rgb) / 0.06)', borderRadius: '4px', padding: '32px 20px', textAlign: 'center' }}>
-          <div style={{ color: 'var(--text-subtle)', marginBottom: '10px', display: 'flex', justifyContent: 'center' }}><EyeIcon size={26} /></div>
+          <div style={{ color: 'var(--text-subtle)', marginBottom: '10px', display: 'flex', justifyContent: 'center' }}><SearchIcon size={26} /></div>
           <p style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: 500, marginBottom: '4px' }}>No companies tracked yet</p>
           <p style={{ color: 'var(--text-muted)', fontSize: '11px' }}>Search and select a company above to get started.</p>
         </div>
@@ -694,7 +694,7 @@ function TrackedCompanyItem({ company, onRemove }: { company: TrackedCompany; on
     <div style={{ background: 'rgb(var(--ink-rgb) / 0.06)', border: '1px solid rgb(var(--ink-rgb) / 0.55)', borderRadius: '4px', padding: '10px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
         <div style={{ width: '28px', height: '28px', borderRadius: '4px', background: 'rgb(var(--ink-rgb) / 0.05)', border: '1px solid rgb(var(--ink-rgb) / 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: 'var(--text-tertiary)' }}>
-          <EyeIcon size={12} />
+          <SearchIcon size={12} />
         </div>
         <div style={{ minWidth: 0 }}>
           <p style={{ color: 'var(--text-secondary)', fontSize: '12px', fontWeight: 500, marginBottom: '2px' }}>{company.company_name}</p>
