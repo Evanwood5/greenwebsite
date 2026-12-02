@@ -1,7 +1,7 @@
 import { supabase } from '@/lib/db/supabase'
 import { fetchJobsByIds } from '@/lib/services/jobs'
 import { TrackedCompany, TrackingFilters, MatchRow } from '@/lib/types/tracking'
-import { Job } from '@/lib/types/jobs'
+import { MatchedJob } from '@/lib/types/matches'
 import { Json } from '@/lib/supabase'
 
 
@@ -57,7 +57,9 @@ export async function deleteTrackedCompany(userId: string, id: string): Promise<
   if (error) throw error
 }
 
-export async function getMatchedJobs(userId: string, tracked: TrackedCompany[]): Promise<Job[]> {
+// Jobs shown on the Tracking page: matches from the last MATCH_WINDOW_DAYS for
+// companies the user still tracks.
+export async function getMatchedJobs(userId: string, tracked: TrackedCompany[]): Promise<MatchedJob[]> {
   if (tracked.length === 0) return []
 
   const cutoff = new Date()
@@ -77,11 +79,16 @@ export async function getMatchedJobs(userId: string, tracked: TrackedCompany[]):
   const jobIds = matches.map(m => m.job_id)
   const jobs = await fetchJobsByIds(jobIds)
 
+  // When each job was matched, so the sidebar badge can tell which are new.
+  const matchedAt = new Map(matches.map(m => [m.job_id, m.created_at ?? '']))
+
   const trackedCompanyNames = tracked.map(t => t.company_name.toLowerCase())
-  return jobs.filter(job => {
-    const company = job.company_name?.toLowerCase() ?? ''
-    return trackedCompanyNames.some(name =>
-      company.includes(name) || name.includes(company),
-    )
-  })
+  return jobs
+    .filter(job => {
+      const company = job.company_name?.toLowerCase() ?? ''
+      return trackedCompanyNames.some(name =>
+        company.includes(name) || name.includes(company),
+      )
+    })
+    .map(job => ({ ...job, matched_at: matchedAt.get(job.job_id) ?? '' }))
 }

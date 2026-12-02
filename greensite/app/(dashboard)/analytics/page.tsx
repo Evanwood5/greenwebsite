@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
-import AppShell from '@/components/layout/AppShell'
 import { getAnalytics, getSubcategoryTrends } from '@/lib/services/analytics'
 import { fetchAnalyticsCities } from '@/lib/services/cities'
 import { TIMEFRAMES, AnalyticsData, SubcategoryTrendData, CityOption, Field } from '@/lib/types/analytics'
@@ -106,7 +105,7 @@ export default function DashboardPage() {
   const isAllCities = !location
 
   return (
-    <AppShell>
+    <>
       <div style={{ maxWidth: 1300, margin: '0 auto' }}>
         {/* Hidden (but still taking up space) until the saved field is restored,
             so the default Tech tab never flashes before switching. The key change
@@ -179,6 +178,6 @@ export default function DashboardPage() {
           </div>
         )}
       </div>
-    </AppShell>
+    </>
   )
 }

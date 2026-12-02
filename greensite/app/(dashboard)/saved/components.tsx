@@ -2,6 +2,9 @@
 
 import { useState, useCallback } from 'react'
 import { updateJobStatus, updateJobNotes } from '@/lib/services/savedJobs'
+import { useAuth } from '@/contexts/AuthContext'
+import { setResource } from '@/lib/utils/dataCache'
+import { savedJobsResource } from '@/lib/services/dashboardData'
 import { JobStatus, SavedJob, STATUS_OPTIONS, STATUS_STYLE, formatDate } from '@/lib/types/saved'
 import LinkedInButton from '@/components/ui/LinkedInButton'
 
@@ -71,6 +74,7 @@ export function StatusDropdown({
 }
 
 export function NotesCell({ savedJobId, initial }: { savedJobId: number; initial: string | null }) {
+  const userId = useAuth().user?.id
   const [value, setValue] = useState(initial ?? '')
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -79,10 +83,16 @@ export function NotesCell({ savedJobId, initial }: { savedJobId: number; initial
     setSaving(true)
     setSaved(false)
     await updateJobNotes(savedJobId, text)
+    // Keep the cached saved-jobs list in sync so the note is still there when
+    // you come back to this tab.
+    if (userId) {
+      setResource(savedJobsResource(userId), prev =>
+        (prev ?? []).map(j => j.saved_job_id === savedJobId ? { ...j, notes: text } : j))
+    }
     setSaving(false)
     setSaved(true)
     setTimeout(() => setSaved(false), 1500)
-  }, [savedJobId])
+  }, [savedJobId, userId])
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {

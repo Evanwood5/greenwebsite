@@ -77,6 +77,12 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  async redirects() {
+    return [
+      // The Settings page was renamed to Account; keep old links/bookmarks working.
+      { source: "/settings", destination: "/account", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {
