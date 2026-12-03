@@ -1,17 +1,25 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
 import { sectionHeadingStyle, sectionSubStyle } from '@/lib/utils/settings'
+import { getUserOrgName } from '@/lib/services/profile'
 import { ProfileCard, NotificationsCard } from './components'
 
 export default function AccountPage() {
   const { user, signOut } = useAuth()
   const router = useRouter()
-  useEffect(() => {}, [])
+  const [university, setUniversity] = useState('—')
 
-  const university = '—'
+  useEffect(() => {
+    if (!user?.id) return
+    let cancelled = false
+    getUserOrgName(user.id)
+      .then((name) => { if (!cancelled) setUniversity(name ?? '—') })
+      .catch(() => { if (!cancelled) setUniversity('—') })
+    return () => { cancelled = true }
+  }, [user?.id])
 
   async function handleSignOut() { await signOut(); router.push('/') }
 
@@ -37,7 +45,7 @@ export default function AccountPage() {
         <ProfileCard email={user?.email} university={university} />
 
         <h2 style={sectionHeadingStyle}>Custom Notifications</h2>
-        <p style={sectionSubStyle}>Choose how you want to receive job alerts and updates</p>
+        <p style={sectionSubStyle}>Job alerts and updates — coming soon</p>
 
         <NotificationsCard email={user?.email} />
       </div>

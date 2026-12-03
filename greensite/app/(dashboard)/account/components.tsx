@@ -542,11 +542,11 @@ export function ResumeCard({
   )
 }
 
+// Email notifications are temporarily disabled until they're ready for launch.
+// This card only tells users the feature is coming; it offers nothing to set up.
 export function NotificationsCard({ email }: { email?: string }) {
-  const [status, setStatus] = useState<'idle' | 'saved'>('idle')
-
   return (
-    <div>
+    <div style={{ marginBottom: '32px' }}>
       <div style={cardStyle}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -554,7 +554,7 @@ export function NotificationsCard({ email }: { email?: string }) {
           </svg>
           <span style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: 600 }}>Notification Preferences</span>
         </div>
-        <div style={{ background: 'var(--surface-panel)', borderRadius: '4px', padding: '12px 14px', marginBottom: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', border: '1px solid rgb(var(--ink-rgb) / 0.06)' }}>
+        <div aria-disabled="true" style={{ background: 'var(--surface-panel)', borderRadius: '4px', padding: '12px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', border: '1px solid rgb(var(--ink-rgb) / 0.06)', opacity: 0.6, cursor: 'not-allowed' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <div style={{ width: '30px', height: '30px', borderRadius: '4px', background: 'rgb(var(--ink-rgb) / 0.05)', border: '1px solid rgb(var(--ink-rgb) / 0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -563,19 +563,14 @@ export function NotificationsCard({ email }: { email?: string }) {
             </div>
             <div>
               <p style={{ color: 'var(--text-secondary)', fontSize: '12px', fontWeight: 500 }}>Email Notifications</p>
-              <p style={{ color: 'var(--text-muted)', fontSize: '11px' }}>Receive job alerts via email at {email}</p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginTop: '4px' }}>
-                <CheckCircleIcon color="var(--text-muted)" /><span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>Active</span>
-              </div>
+              <p style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
+                Job alerts by email{email ? ` to ${email}` : ''} are coming soon. We&apos;ll let you know when you can turn them on.
+              </p>
             </div>
           </div>
-          <span style={{ padding: '4px 12px', background: 'rgb(var(--ink-rgb) / 0.07)', color: 'var(--text-secondary)', border: '1px solid rgb(var(--ink-rgb) / 0.12)', borderRadius: '4px', fontSize: '12px', fontWeight: 600, flexShrink: 0 }}>Enabled</span>
+          <span style={{ padding: '4px 12px', background: 'rgb(var(--ink-rgb) / 0.05)', color: 'var(--text-muted)', border: '1px solid rgb(var(--ink-rgb) / 0.1)', borderRadius: '4px', fontSize: '12px', fontWeight: 600, flexShrink: 0, whiteSpace: 'nowrap' }}>Coming soon</span>
         </div>
       </div>
-      <button onClick={() => { setStatus('saved'); setTimeout(() => setStatus('idle'), 2000) }}
-        style={{ padding: '10px 20px', background: 'rgb(var(--ink-rgb) / 0.07)', color: 'var(--text-secondary)', border: '1px solid rgb(var(--ink-rgb) / 0.12)', borderRadius: '4px', fontWeight: 600, fontSize: '13px', cursor: 'pointer', marginBottom: '32px' }}>
-        {status === 'saved' ? 'Saved!' : 'Save Notification Settings'}
-      </button>
     </div>
   )
 }

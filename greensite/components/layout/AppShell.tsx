@@ -7,10 +7,11 @@ import { useState, useRef, useEffect, useSyncExternalStore } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/db/supabase'
 import { TermsGate } from './TermsGate'
+import { ResumeComingSoonModal } from './ResumeComingSoonModal'
 import { needsTermsAcceptance } from '@/lib/utils/terms'
 import { useResource } from '@/lib/utils/dataCache'
 import { markViewed, useLastViewed } from '@/lib/utils/lastViewed'
-import { preloadDashboard, resumeMatchesResource, trackedMatchesResource } from '@/lib/services/dashboardData'
+import { preloadDashboard, trackedMatchesResource } from '@/lib/services/dashboardData'
 import {
   readDashboardTheme,
   setDashboardTheme,
@@ -19,7 +20,8 @@ import {
 } from '@/lib/utils/dashboardTheme'
 
 // Sidebar pages that show an "unseen jobs" badge.
-const BADGE_PAGES = ['/resume', '/tracking']
+// '/resume' is temporarily excluded while resume matching is locked (see app/(dashboard)/resume/page.tsx).
+const BADGE_PAGES = ['/tracking']
 
 const badgeStyle: React.CSSProperties = {
   minWidth: '20px',
@@ -183,21 +185,21 @@ export default function AppShell({ children }: AppShellProps) {
   const [collapsed, setCollapsed] = useState(false)
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [showTermsGate, setShowTermsGate] = useState(false)
+  // Resume matching is locked: the sidebar link shows a popup over the current
+  // page instead of navigating, so closing it leaves the user where they were.
+  const [showResumeSoon, setShowResumeSoon] = useState(false)
   const profileMenuRef = useRef<HTMLDivElement>(null)
 
   // Badges show how many jobs on the Resume / Tracking pages the user hasn't
   // seen yet: jobs in that page's list matched after their last visit. They
   // read the same cached lists the pages display, so they never exceed them.
-  const resumeMatches = useResource(user?.id ? resumeMatchesResource(user.id) : null)
   const trackedMatches = useResource(user?.id ? trackedMatchesResource(user.id) : null)
-  const resumeLastViewed = useLastViewed(user?.id, '/resume')
   const trackingLastViewed = useLastViewed(user?.id, '/tracking')
   const countUnseen = (jobs: { matched_at: string }[] | undefined, lastViewed: string | null) => {
     const seenUntil = lastViewed ? Date.parse(lastViewed) : -Infinity
     return jobs?.filter(j => Date.parse(j.matched_at) > seenUntil).length
   }
   const badges: Record<string, number | undefined> = {
-    '/resume': countUnseen(resumeMatches.data, resumeLastViewed),
     '/tracking': countUnseen(trackedMatches.data, trackingLastViewed),
   }
 
@@ -256,6 +258,9 @@ export default function AppShell({ children }: AppShellProps) {
     <div className="theme-dashboard" style={{ display: 'flex', flexDirection: 'column', height: '100vh', overflow: 'hidden', background: 'var(--surface-app)' }}>
       {showTermsGate && user?.id && (
         <TermsGate userId={user.id} onAccepted={() => setShowTermsGate(false)} />
+      )}
+      {showResumeSoon && (
+        <ResumeComingSoonModal onClose={() => setShowResumeSoon(false)} />
       )}
 
       {/* Full-width top navbar */}
@@ -516,6 +521,7 @@ export default function AppShell({ children }: AppShellProps) {
                 <Link
                   key={item.href}
                   href={item.href}
+                  onClick={item.href === '/resume' ? (e) => { e.preventDefault(); setShowResumeSoon(true) } : undefined}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
