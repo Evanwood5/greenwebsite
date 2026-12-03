@@ -241,6 +241,13 @@ html {
   --text-violet: var(--palette-purple-400);
   --text-violet-soft: var(--palette-purple-300);
   --text-warning: var(--palette-amber-400);
+
+  /* Updates page roadmap: the "Future goals" dot, and the tint channels for
+     each goal status pill (pill text uses --text-warning / -soft / -violet). */
+  --roadmap-dot: var(--palette-orange-500);
+  --goal-in-progress-rgb: var(--palette-amber-400-rgb);
+  --goal-planned-rgb: var(--ink-rgb);
+  --goal-exploring-rgb: var(--palette-purple-400-rgb);
 }
 
 /* Dashboard light mode. Toggled from the AppShell header, which sets
@@ -299,6 +306,11 @@ html[data-dashboard-theme="light"] .theme-dashboard {
   --text-violet: var(--palette-violet-600);
   --text-violet-soft: var(--palette-violet-500);
   --text-warning: var(--palette-amber-700);
+
+  --roadmap-dot: var(--palette-orange-500);
+  --goal-in-progress-rgb: var(--palette-amber-400-rgb);
+  --goal-planned-rgb: var(--ink-rgb);
+  --goal-exploring-rgb: var(--palette-violet-500-rgb);
 }
 
 /* Dark marketing surfaces (homepage, AI-powered hero). */

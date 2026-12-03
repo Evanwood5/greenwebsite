@@ -81,6 +81,8 @@ raw `--palette-*` neutrals or white. Dashboard-only roles beyond the shared set:
 | `--text-soft` | text between secondary and tertiary |
 | `--chart-axis`, `--chart-grid`, `--chart-tooltip-border` | Recharts |
 | `--text-danger`, `--text-success`, `--text-brand`, `--text-info`, `--text-violet`, `--text-warning` (+ `-soft` variants) | status and category text |
+| `--roadmap-dot` | Updates page "Future goals" header dot |
+| `--goal-in-progress-rgb`, `--goal-planned-rgb`, `--goal-exploring-rgb` | Updates page status pill tints: `rgb(var(--goal-planned-rgb) / 0.12)` |
 
 Use `--accent-contrast` (stays white) for text on a colored button and keep
 `--palette-black-rgb` for modal backdrops, which stay dark in both modes.

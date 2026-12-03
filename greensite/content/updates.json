@@ -1,0 +1,36 @@
+{
+  "currentUpdates": [
+    {
+      "title": "Saved jobs page",
+      "description": "Save jobs, set a status and keep notes in one place.",
+      "date": "2026-12-01"
+    },
+    {
+      "title": "Application stats",
+      "description": "Track saved, applied, interview and offer counts at a glance.",
+      "date": "2026-11-24"
+    },
+    {
+      "title": "LinkedIn quick links",
+      "description": "Jump straight to the original posting from any saved job.",
+      "date": "2026-11-18"
+    }
+  ],
+  "futureGoals": [
+    {
+      "title": "Interview prep per company",
+      "description": "Practice questions tailored to each job you save.",
+      "status": "in-progress"
+    },
+    {
+      "title": "Email alerts for tracked companies",
+      "description": "Get a daily digest when a company you follow posts a new role.",
+      "status": "planned"
+    },
+    {
+      "title": "Salary insights",
+      "description": "See typical pay ranges next to each posting.",
+      "status": "exploring"
+    }
+  ]
+}

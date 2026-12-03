@@ -35,6 +35,16 @@ export async function getResumeStatus(
   return { resumeUploaded: !!data?.resume, resumeUrl: data?.resume ?? null }
 }
 
+export async function getUserOrgName(userId: string): Promise<string | null> {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('org_id, orgs(org_name)')
+    .eq('user_id', userId)
+    .maybeSingle<{ org_id: number | null; orgs: { org_name: string | null } | null }>()
+  if (error) throw error
+  return data?.orgs?.org_name ?? null
+}
+
 export async function listOrgs(): Promise<Org[]> {
   const { data, error } = await supabase
     .from('orgs')

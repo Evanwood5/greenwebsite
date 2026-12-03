@@ -4,6 +4,7 @@ import { getRecentMatchedJobs } from '@/lib/services/matches'
 import { listTrackedCompanies, getMatchedJobs } from '@/lib/services/tracking'
 import { getSavedJobs } from '@/lib/services/savedJobs'
 import { fetchAllMichiganCities } from '@/lib/services/cities'
+import { fetchTrackedCompanies } from '@/lib/services/companies'
 
 // Every piece of dashboard data that's cached between tab switches. Keys include
 // the user id so one user's data is never shown to another.
@@ -31,13 +32,10 @@ export const savedJobsResource = (userId: string) =>
 
 export const michiganCitiesResource = defineResource('michiganCities', fetchAllMichiganCities)
 
-export const companyOptionsResource = defineResource('companyOptions', async () => {
-  const res = await fetch('/api/companies/list')
-  const data = await res.json()
-  return Array.isArray(data?.companies)
-    ? (data.companies as unknown[]).filter((c): c is string => typeof c === 'string')
-    : []
-})
+// Companies Greenify watches (the `companies` table), offered in Tracking's lookup.
+export const companyOptionsResource = defineResource('companyOptions', async () =>
+  (await fetchTrackedCompanies()).map(c => c.company_name),
+)
 
 // Called once when the dashboard opens, so Resume/Tracking/Saved are usually
 // already loaded by the time the user clicks them.
