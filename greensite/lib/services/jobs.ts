@@ -67,6 +67,8 @@ export async function fetchJobsByIds(ids: string[]): Promise<Job[]> {
     .from('job_postings_ingest')
     .select('*')
     .in('job_id', ids)
+    // Newest postings first (smallest "Posted Xd ago" at the top).
+    .order('created_at', { ascending: false })
   if (error) throw error
   return data ?? []
 }
