@@ -4,7 +4,7 @@ import { supabaseAdmin } from '@/lib/db/supabase-admin'
 /**
  * GET /api/companies/locations?company=<exact company_name>
  * Cities where the given company has job postings. Used by the Tracking page,
- * where the company is always picked from the /api/companies/list options,
+ * where the company is always picked from the /api/companies/tracked options,
  * so the name is matched exactly.
  *
  * Response: { cities: string[] }, sorted alphabetically.
