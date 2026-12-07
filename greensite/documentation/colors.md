@@ -11,7 +11,7 @@ to enforce this.
 Raw values captured from the existing UI. Pass A kept every distinct color so the
 UI stayed pixel-identical. Pass B merged only near-identical shades that serve the
 same purpose (see [Pass B merges](#pass-b-merges)); the remaining primitives are
-**80 hex colors**.
+**81 hex colors** (`neutral-735` was added later for the dark job card surface).
 
 Names describe hue and lightness (for example `--palette-forest-800`), not usage.
 Semantic roles belong on the semantic layer below.

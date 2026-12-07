@@ -44,6 +44,7 @@ html {
   --palette-neutral-700: #3f3f46;
   --palette-neutral-715: #374151;
   --palette-neutral-720: #333333;
+  --palette-neutral-735: #2e2e2e;
   --palette-neutral-750: #2a2a2a;
   --palette-neutral-800: #1e1e1e;
   --palette-neutral-840: #111827;
@@ -225,7 +226,7 @@ html {
   --shadow-rgb: var(--palette-black-rgb);           /* box-shadow color */
   --surface-app-rgb: var(--palette-neutral-950-rgb);
   --surface-raised-rgb: var(--palette-neutral-800-rgb);
-  --surface-card: var(--palette-neutral-900);
+  --surface-card: var(--palette-neutral-735);       /* gray card that stands out from the panel without glaring */
   --text-soft: var(--palette-neutral-400);
   --chart-axis: var(--palette-neutral-475);
   --chart-grid: var(--palette-neutral-720);

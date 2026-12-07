@@ -123,11 +123,11 @@ function DropdownSelect({ value, onChange, options, disabled }: { value: string;
   )
 }
 
-export function StatCard({ label, value, color }: { label: string; value: string; color: string }) {
+export function StatCard({ label, value }: { label: string; value: string }) {
   return (
     <div style={{ background: 'rgb(var(--ink-rgb) / 0.03)', borderRadius: '4px', padding: '12px 14px', border: '1px solid rgb(var(--ink-rgb) / 0.08)' }}>
       <p style={{ color: 'var(--text-muted)', fontSize: '9px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '6px' }}>{label}</p>
-      <p style={{ color, fontSize: '22px', fontWeight: 700, letterSpacing: '-0.02em' }}>{value}</p>
+      <p style={{ color: 'var(--text-strong)', fontSize: '22px', fontWeight: 700, letterSpacing: '-0.02em' }}>{value}</p>
     </div>
   )
 }

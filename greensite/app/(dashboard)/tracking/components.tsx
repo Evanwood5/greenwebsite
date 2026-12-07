@@ -728,10 +728,11 @@ export function CapNotice({ max }: { max: number }) {
   )
 }
 
-export function MatchedJobsPanel({ jobs, loading, trackedCount }: {
+export function MatchedJobsPanel({ jobs, loading, trackedCount, fieldMaps }: {
   jobs: Job[]
   loading: boolean
   trackedCount: number
+  fieldMaps?: { category: Record<number, string>; subCategory: Record<number, string> }
 }) {
   return (
     <div style={{ background: 'var(--surface-raised)', border: '1px solid rgb(var(--ink-rgb) / 0.06)', borderRadius: '4px', overflow: 'hidden' }}>
@@ -771,7 +772,7 @@ export function MatchedJobsPanel({ jobs, loading, trackedCount }: {
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
             {jobs.map(job => (
-              <DarkJobCard key={job.job_id} job={job} showSave={true} showDelete={false} />
+              <DarkJobCard key={job.job_id} job={job} showSave={true} showDelete={false} fieldCategoryMap={fieldMaps?.category} fieldSubCategoryMap={fieldMaps?.subCategory} />
             ))}
           </div>
         )}

@@ -186,10 +186,10 @@ export default function JobsPage() {
   }
 
   const statCards = [
-    { label: 'Past 30 Days', value: loading ? '...' : newThisMonthCount.toLocaleString(), color: 'var(--text-success)' },
-    { label: 'Past 7 Days',  value: loading ? '...' : newThisWeekCount.toLocaleString(),  color: 'var(--text-info-soft)' },
-    { label: 'Saved Jobs',   value: savedJobIds.size.toString(),                          color: 'var(--palette-orange-400)' },
-    { label: 'Tracking',     value: '0',                                                  color: 'var(--text-violet-soft)' },
+    { label: 'Past 30 Days', value: loading ? '...' : newThisMonthCount.toLocaleString() },
+    { label: 'Past 7 Days',  value: loading ? '...' : newThisWeekCount.toLocaleString() },
+    { label: 'Saved Jobs',   value: savedJobIds.size.toString() },
+    { label: 'Tracking',     value: '0' },
   ]
 
   if (authLoading) {
@@ -209,7 +209,7 @@ export default function JobsPage() {
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', marginBottom: '14px' }}>
             {statCards.map((card) => (
-              <StatCard key={card.label} label={card.label} value={card.value} color={card.color} />
+              <StatCard key={card.label} label={card.label} value={card.value} />
             ))}
           </div>
 

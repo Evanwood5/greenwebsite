@@ -7,6 +7,7 @@ import {
   trackedCompaniesResource,
   trackedMatchesResource,
   companyOptionsResource,
+  fieldMapsResource,
 } from '@/lib/services/dashboardData'
 import { fetchSubfields } from '@/lib/services/fields'
 import { fetchCompanyCities } from '@/lib/services/cities'
@@ -45,6 +46,7 @@ export default function TrackingPage() {
   const trackedState = useResource(trackedRes)
   const matchesState = useResource(matchesRes)
   const companyOptionsState = useResource(companyOptionsResource)
+  const fieldMaps = useResource(fieldMapsResource).data
 
   const tracked: TrackedCompany[] = trackedState.data ?? []
   const matchedJobs = matchesState.data ?? []
@@ -185,7 +187,7 @@ export default function TrackingPage() {
           </div>
 
           {/* Right — matched jobs */}
-          <MatchedJobsPanel jobs={matchedJobs} loading={!trackedState.loaded || !matchesState.loaded} trackedCount={tracked.length} />
+          <MatchedJobsPanel jobs={matchedJobs} loading={!trackedState.loaded || !matchesState.loaded} trackedCount={tracked.length} fieldMaps={fieldMaps} />
 
         </div>
       </div>
