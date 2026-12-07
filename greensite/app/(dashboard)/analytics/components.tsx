@@ -809,6 +809,11 @@ export function TopCitiesChart({ data, title }: { data: City[]; title: string })
   );
 }
 
+// ResponsiveContainer starts at -1×-1 until it measures its parent, which makes
+// recharts log a "width(-1) and height(-1)" warning on every mount in dev.
+// A tiny positive starting size avoids that; the real size replaces it right away.
+const CHART_INITIAL_SIZE = { width: 1, height: 1 }
+
 const COLORS = [
   "var(--palette-green-500)",
   "var(--palette-amber-500)",
@@ -896,7 +901,7 @@ export function SubcategoryTrendChart({
     <div style={{ height: "100%", background: "var(--surface-raised)", borderRadius: 16, padding: 16, color: "var(--text-strong)" }}>
       <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 12 }}>{title}</h3>
 
-      <ResponsiveContainer width="100%" height="85%">
+      <ResponsiveContainer width="100%" height="85%" initialDimension={CHART_INITIAL_SIZE}>
         <LineChart data={trendData}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
           <XAxis dataKey="date" stroke="var(--chart-axis)" tick={{ fill: 'var(--chart-axis)', fontSize: 11 }} interval={4} />
@@ -1026,7 +1031,7 @@ export function JobTypePieChart({ jobTypes, title }: { jobTypes: Record<string, 
       {total === 0 ? <EmptyChart /> : (
         <div style={{ flex: 1, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 16, minHeight: 180 }}>
           <div style={{ flex: '1 1 140px', minWidth: 0, height: 180 }}>
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height="100%" initialDimension={CHART_INITIAL_SIZE}>
               <PieChart>
                 <Pie
                   data={visible}
@@ -1072,7 +1077,7 @@ export function ExperienceLevelChart({ experienceLevels, title }: { experienceLe
       <p style={cardTitleStyle}>{title}</p>
       {total === 0 ? <EmptyChart /> : (
         <div style={{ flex: 1, minHeight: 200 }}>
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer width="100%" height="100%" initialDimension={CHART_INITIAL_SIZE}>
             <BarChart data={slices} margin={{ top: 20, right: 8, left: 8, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
               <XAxis dataKey="label" stroke="var(--chart-axis)" tick={{ fill: 'var(--chart-axis)', fontSize: 11 }} tickLine={false} />
