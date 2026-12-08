@@ -29,7 +29,7 @@ export default function RootLayout({
 }>) {
   return (
     // suppressHydrationWarning: the init script may add data-dashboard-theme before hydration.
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: dashboardThemeInitScript }} />
       </head>

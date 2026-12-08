@@ -293,7 +293,7 @@ export default function AppShell({ children }: AppShellProps) {
               src="/finally.png"
               alt="Greenify logo"
               width={26}
-              height={26}
+              height={37}
               style={{ display: 'block' }}
             />
             <span style={{

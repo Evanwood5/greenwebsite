@@ -1,17 +1,21 @@
+import Image from "next/image";
 import Link from "next/link";
+import detroitImg from "@/public/Detroit.jpg";
 import FadeIn from "@/components/ui/FadeIn";
 
 export default function DetroitHeroSection() {
   return (
-    <section className="relative overflow-hidden px-8 md:px-16 lg:px-24 flex items-center justify-center" style={{ minHeight: '980px' }}>
-      {/* Detroit.jpg background */}
-      <div
-        className="absolute inset-0"
-        style={{
-          backgroundImage: 'url(/Detroit.jpg)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
+    <section className="relative overflow-hidden px-8 md:px-16 lg:px-24 flex items-center justify-center" style={{ minHeight: '980px', background: 'var(--palette-neutral-900)' }}>
+      {/* Static import gives a content-hashed URL, so browsers cache it long-term.
+          Next serves a resized WebP for the visitor's screen and shows a blurred
+          preview while it loads instead of a black box. */}
+      <Image
+        src={detroitImg}
+        alt=""
+        fill
+        sizes="100vw"
+        placeholder="blur"
+        className="object-cover object-center"
       />
       {/* Lighter overlay — image stays visible */}
       <div className="absolute inset-0" style={{ background: 'rgb(var(--palette-black-rgb) / 0.58)' }} />

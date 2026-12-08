@@ -108,7 +108,7 @@ function JobFeedMockup() {
     >
       {/* Top bar */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, paddingBottom: 10, borderBottom: '1px solid rgb(var(--palette-white-rgb) / 0.06)' }}>
-        <Image src="/finally.png" alt="" width={14} height={14} className="rounded" />
+        <Image src="/finally.png" alt="" width={14} height={20} className="rounded" />
         <div style={{ flex: 1, height: 5, background: 'rgb(var(--palette-white-rgb) / 0.08)', borderRadius: 3 }} />
         <div style={{ width: 18, height: 18, borderRadius: '50%', background: 'rgb(var(--palette-white-rgb) / 0.06)' }} />
       </div>
@@ -194,7 +194,7 @@ export default function WrapperSection() {
                 boxShadow: '0 0 48px rgb(var(--palette-green-500-rgb) / 0.08)',
               }}
             >
-              <Image src="/finally.png" alt="Greenify logo" width={46} height={46} className="rounded-xl" />
+              <Image src="/finally.png" alt="Greenify logo" width={46} height={66} className="rounded-xl" />
               <div className="text-center">
                 <div className="text-[13px] font-bold text-white">Greenify</div>
                 <div className="text-[9px] mt-1" style={{ color: 'var(--palette-neutral-600)', lineHeight: 1.4 }}>Real-time scraping<br />& processing</div>
