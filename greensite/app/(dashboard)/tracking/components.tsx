@@ -69,12 +69,12 @@ export function DropdownSelect({ value, onChange, options, placeholder, disabled
           padding: '7px 10px',
           borderRadius: '4px',
           border: value
-            ? '1px solid rgb(var(--ink-rgb) / 0.18)'
-            : `1px solid ${open ? 'rgb(var(--ink-rgb) / 0.15)' : 'rgb(var(--ink-rgb) / 0.08)'}`,
+            ? '1px solid rgb(var(--ink-rgb) / 0.3)'
+            : `1px solid ${open ? 'rgb(var(--ink-rgb) / 0.3)' : 'var(--border-strong)'}`,
           background: value
             ? 'rgb(var(--ink-rgb) / 0.07)'
             : open ? 'rgb(var(--ink-rgb) / 0.06)' : 'rgb(var(--ink-rgb) / 0.03)',
-          color: value ? 'var(--text-secondary)' : open ? 'var(--text-secondary)' : 'var(--text-muted)',
+          color: value ? 'var(--text-secondary)' : open ? 'var(--text-secondary)' : 'var(--text-soft)',
           fontSize: '12px',
           cursor: disabled ? 'not-allowed' : 'pointer',
           textAlign: 'left',
@@ -86,7 +86,7 @@ export function DropdownSelect({ value, onChange, options, placeholder, disabled
           {selected?.label ?? placeholder ?? 'Select...'}
         </span>
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-          style={{ flexShrink: 0, color: value ? 'var(--text-soft)' : 'var(--text-muted)', transition: 'transform 150ms', transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+          style={{ flexShrink: 0, color: value ? 'var(--text-soft)' : 'var(--text-soft)', transition: 'transform 150ms', transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }}>
           <polyline points="6 9 12 15 18 9" />
         </svg>
       </button>
@@ -108,7 +108,7 @@ export function DropdownSelect({ value, onChange, options, placeholder, disabled
                 onClick={e => e.stopPropagation()}
                 style={{
                   width: '100%', padding: '5px 8px', borderRadius: '3px',
-                  border: '1px solid rgb(var(--ink-rgb) / 0.1)', background: 'rgb(var(--ink-rgb) / 0.05)',
+                  border: '1px solid var(--border-strong)', backgroundColor: 'rgb(var(--ink-rgb) / 0.05)', backgroundClip: 'padding-box',
                   color: 'var(--text-secondary)', fontSize: '11px', outline: 'none',
                 }}
               />
@@ -116,7 +116,7 @@ export function DropdownSelect({ value, onChange, options, placeholder, disabled
           )}
           <div style={{ maxHeight: '200px', overflowY: 'auto' }}>
             {filteredOptions.length === 0 ? (
-              <p style={{ padding: '8px 10px', fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic' }}>No matches</p>
+              <p style={{ padding: '8px 10px', fontSize: '11px', color: 'var(--text-soft)', fontStyle: 'italic' }}>No matches</p>
             ) : filteredOptions.map(opt => {
               const isActive = opt.value === value
               return (
@@ -200,19 +200,19 @@ export function CityMultiSelect({ value, onChange, options, disabled = false, di
             width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             padding: '7px 10px', borderRadius: '4px',
             border: value.length
-              ? '1px solid rgb(var(--ink-rgb) / 0.18)'
-              : `1px solid ${open ? 'rgb(var(--ink-rgb) / 0.15)' : 'rgb(var(--ink-rgb) / 0.08)'}`,
+              ? '1px solid rgb(var(--ink-rgb) / 0.3)'
+              : `1px solid ${open ? 'rgb(var(--ink-rgb) / 0.3)' : 'var(--border-strong)'}`,
             background: value.length
               ? 'rgb(var(--ink-rgb) / 0.07)'
               : open ? 'rgb(var(--ink-rgb) / 0.06)' : 'rgb(var(--ink-rgb) / 0.03)',
-            color: value.length ? 'var(--text-secondary)' : open ? 'var(--text-secondary)' : 'var(--text-muted)',
+            color: value.length ? 'var(--text-secondary)' : open ? 'var(--text-secondary)' : 'var(--text-soft)',
             fontSize: '12px', cursor: disabled ? 'not-allowed' : 'pointer', textAlign: 'left',
             transition: 'border-color 150ms, background 150ms, color 150ms', gap: '6px',
           }}
         >
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{buttonLabel}</span>
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-            style={{ flexShrink: 0, color: value.length ? 'var(--text-soft)' : 'var(--text-muted)', transition: 'transform 150ms', transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+            style={{ flexShrink: 0, color: value.length ? 'var(--text-soft)' : 'var(--text-soft)', transition: 'transform 150ms', transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }}>
             <polyline points="6 9 12 15 18 9" />
           </svg>
         </button>
@@ -229,14 +229,14 @@ export function CityMultiSelect({ value, onChange, options, disabled = false, di
                 onClick={e => e.stopPropagation()}
                 style={{
                   width: '100%', padding: '5px 8px', borderRadius: '3px',
-                  border: '1px solid rgb(var(--ink-rgb) / 0.1)', background: 'rgb(var(--ink-rgb) / 0.05)',
+                  border: '1px solid var(--border-strong)', backgroundColor: 'rgb(var(--ink-rgb) / 0.05)', backgroundClip: 'padding-box',
                   color: 'var(--text-secondary)', fontSize: '11px', outline: 'none',
                 }}
               />
             </div>
             <div style={{ maxHeight: '200px', overflowY: 'auto' }}>
               {filteredOptions.length === 0 ? (
-                <p style={{ padding: '8px 10px', fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic' }}>No matches</p>
+                <p style={{ padding: '8px 10px', fontSize: '11px', color: 'var(--text-soft)', fontStyle: 'italic' }}>No matches</p>
               ) : filteredOptions.map(opt => {
                 const isAll = opt.value === ''
                 const isActive = !isAll && value.includes(opt.value)
@@ -246,7 +246,7 @@ export function CityMultiSelect({ value, onChange, options, disabled = false, di
                       width: '100%', display: 'flex', alignItems: 'center', gap: '8px',
                       padding: '8px 10px', fontSize: '12px',
                       background: isActive ? 'rgb(var(--ink-rgb) / 0.08)' : 'transparent',
-                      color: isAll ? 'var(--text-muted)' : isActive ? 'var(--text-strong)' : 'var(--text-soft)',
+                      color: isAll ? 'var(--text-soft)' : isActive ? 'var(--text-strong)' : 'var(--text-soft)',
                       border: 'none', cursor: 'pointer', transition: 'background 100ms',
                     }}
                     onMouseEnter={e => { if (!isActive) (e.currentTarget as HTMLButtonElement).style.background = 'rgb(var(--ink-rgb) / 0.05)' }}
@@ -365,7 +365,7 @@ export function CompanyInput({ value, onChange, onSelect, valid, error, options,
     <div ref={containerRef} style={{ position: 'relative', marginBottom: '6px' }}>
       <div style={{ position: 'relative' }}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-          style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none', zIndex: 1 }}>
+          style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-soft)', pointerEvents: 'none', zIndex: 1 }}>
           <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
         </svg>
         <input
@@ -377,7 +377,7 @@ export function CompanyInput({ value, onChange, onSelect, valid, error, options,
           onKeyDown={handleKeyDown}
           style={{
             width: '100%', padding: '9px 12px 9px 36px', borderRadius: '4px',
-            border: `1px solid ${error ? 'rgb(var(--palette-red-400-rgb) / 0.5)' : valid ? 'rgb(var(--ink-rgb) / 0.18)' : 'rgb(var(--ink-rgb) / 0.1)'}`,
+            border: `1px solid ${error ? 'rgb(var(--palette-red-400-rgb) / 0.5)' : valid ? 'rgb(var(--ink-rgb) / 0.3)' : 'var(--border-strong)'}`,
             background: 'var(--surface-panel)', color: 'var(--text-secondary)', fontSize: '13px',
             outline: 'none', boxSizing: 'border-box', transition: 'border-color 150ms',
           }}
@@ -390,9 +390,9 @@ export function CompanyInput({ value, onChange, onSelect, valid, error, options,
             zIndex: 200, overflow: 'hidden',
           }}>
             {loading ? (
-              <div style={{ padding: '9px 12px', fontSize: '12px', color: 'var(--text-muted)' }}>Loading companies...</div>
+              <div style={{ padding: '9px 12px', fontSize: '12px', color: 'var(--text-soft)' }}>Loading companies...</div>
             ) : filtered.length === 0 ? (
-              <div style={{ padding: '9px 12px', fontSize: '12px', color: 'var(--text-tertiary)' }}>
+              <div style={{ padding: '9px 12px', fontSize: '12px', color: 'var(--text-soft)' }}>
                 {query ? `No results for "${value.trim()}"` : 'No companies available'}
               </div>
             ) : (
@@ -458,14 +458,14 @@ export function CompanyInput({ value, onChange, onSelect, valid, error, options,
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--palette-green-450)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
             <polyline points="20 6 9 17 4 12" />
           </svg>
-          <span style={{ color: 'var(--text-tertiary)', fontSize: '11px', whiteSpace: 'nowrap' }}>Selected</span>
+          <span style={{ color: 'var(--text-soft)', fontSize: '11px', whiteSpace: 'nowrap' }}>Selected</span>
           <span style={{ color: 'var(--text-secondary)', fontSize: '12px', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>{value}</span>
           <button
             onClick={() => onChange('')}
             aria-label="Clear selected company"
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '18px', height: '18px', borderRadius: '3px', background: 'transparent', border: 'none', color: 'var(--text-tertiary)', cursor: 'pointer', padding: 0, transition: 'color 150ms' }}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '18px', height: '18px', borderRadius: '3px', background: 'transparent', border: 'none', color: 'var(--text-soft)', cursor: 'pointer', padding: 0, transition: 'color 150ms' }}
             onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-danger)' }}
-            onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-tertiary)' }}
+            onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-soft)' }}
           >
             <XIcon size={10} />
           </button>
@@ -543,7 +543,7 @@ export function TrackCompanyCard({
   onTrack: () => void
 }) {
   return (
-    <div style={{ background: 'var(--surface-raised)', border: '1px solid rgb(var(--ink-rgb) / 0.06)', borderRadius: '4px', padding: '14px', marginBottom: '12px' }}>
+    <div style={{ backgroundColor: 'var(--surface-raised)', backgroundClip: 'padding-box', border: '1px solid var(--border-strong)', borderRadius: '4px', padding: '14px', marginBottom: '12px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '10px' }}>
         <p style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: 600, letterSpacing: '-0.01em', margin: 0 }}>Track a company</p>
         <Link
@@ -574,7 +574,7 @@ export function TrackCompanyCard({
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2px' }}>
             <p style={{ ...sectionLabel, marginTop: 0, marginBottom: 0 }}>Filters (optional)</p>
             {activeFilterCount > 0 && (
-              <button onClick={onClearFilters} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '11px', cursor: 'pointer', padding: 0 }}>Clear</button>
+              <button onClick={onClearFilters} style={{ background: 'none', border: 'none', color: 'var(--text-soft)', fontSize: '11px', cursor: 'pointer', padding: 0 }}>Clear</button>
             )}
           </div>
 
@@ -610,7 +610,7 @@ export function TrackCompanyCard({
             <div style={{ marginTop: '12px' }}>
               <p style={{ ...sectionLabel, marginTop: 0, marginBottom: '8px' }}>
                 Subcategories
-                <span style={{ color: 'var(--text-tertiary)', fontWeight: 400, fontSize: '10px', marginLeft: '6px', textTransform: 'none', letterSpacing: 0 }}>— leave blank for all</span>
+                <span style={{ color: 'var(--text-soft)', fontWeight: 400, fontSize: '10px', marginLeft: '6px', textTransform: 'none', letterSpacing: 0 }}>— leave blank for all</span>
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
                 {subcategoryList.map(sub => {
@@ -620,9 +620,9 @@ export function TrackCompanyCard({
                       onClick={() => onSubcategoryToggle(sub)}
                       style={{
                         padding: '4px 10px', borderRadius: '4px',
-                        border: `1px solid ${selected ? 'rgb(var(--ink-rgb) / 0.18)' : 'rgb(var(--ink-rgb) / 0.08)'}`,
+                        border: `1px solid ${selected ? 'rgb(var(--ink-rgb) / 0.3)' : 'var(--border-strong)'}`,
                         background: selected ? 'rgb(var(--ink-rgb) / 0.08)' : 'transparent',
-                        color: selected ? 'var(--text-secondary)' : 'var(--text-muted)',
+                        color: selected ? 'var(--text-secondary)' : 'var(--text-soft)',
                         fontSize: '11px', fontWeight: selected ? 600 : 400,
                         cursor: 'pointer', transition: 'all 120ms',
                         display: 'flex', alignItems: 'center', gap: '4px',
@@ -643,7 +643,7 @@ export function TrackCompanyCard({
           style={{
             display: 'flex', alignItems: 'center', gap: '7px', padding: '7px 16px', borderRadius: '4px',
             background: canTrack ? 'rgb(var(--ink-rgb) / 0.08)' : 'rgb(var(--ink-rgb) / 0.03)',
-            border: `1px solid ${canTrack ? 'rgb(var(--ink-rgb) / 0.18)' : 'rgb(var(--ink-rgb) / 0.07)'}`,
+            border: `1px solid ${canTrack ? 'var(--border-strong)' : 'rgb(var(--ink-rgb) / 0.07)'}`,
             color: canTrack ? 'var(--text-secondary)' : 'var(--text-muted)',
             fontSize: '12px', fontWeight: 600, cursor: canTrack && !saving ? 'pointer' : 'not-allowed', transition: 'all 150ms',
           }}>
@@ -663,19 +663,19 @@ export function TrackedList({ tracked, loading, max, onRemove }: {
 }) {
   return (
     <div>
-      <p style={{ color: 'var(--text-muted)', fontSize: '9px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '8px' }}>
+      <p style={{ color: 'var(--text-soft)', fontSize: '9px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '8px' }}>
         Tracked — {tracked.length} / {max}
       </p>
 
       {loading ? (
-        <div style={{ background: 'var(--surface-raised)', border: '1px solid rgb(var(--ink-rgb) / 0.06)', borderRadius: '4px', padding: '24px', textAlign: 'center' }}>
-          <p style={{ color: 'var(--text-muted)', fontSize: '12px' }}>Loading...</p>
+        <div style={{ backgroundColor: 'var(--surface-raised)', backgroundClip: 'padding-box', border: '1px solid var(--border-strong)', borderRadius: '4px', padding: '24px', textAlign: 'center' }}>
+          <p style={{ color: 'var(--text-soft)', fontSize: '12px' }}>Loading...</p>
         </div>
       ) : tracked.length === 0 ? (
-        <div style={{ background: 'var(--surface-raised)', border: '1px solid rgb(var(--ink-rgb) / 0.06)', borderRadius: '4px', padding: '32px 20px', textAlign: 'center' }}>
+        <div style={{ backgroundColor: 'var(--surface-raised)', backgroundClip: 'padding-box', border: '1px solid var(--border-strong)', borderRadius: '4px', padding: '32px 20px', textAlign: 'center' }}>
           <div style={{ color: 'var(--text-subtle)', marginBottom: '10px', display: 'flex', justifyContent: 'center' }}><SearchIcon size={26} /></div>
           <p style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: 500, marginBottom: '4px' }}>No companies tracked yet</p>
-          <p style={{ color: 'var(--text-muted)', fontSize: '11px' }}>Search and select a company above to get started.</p>
+          <p style={{ color: 'var(--text-soft)', fontSize: '11px' }}>Search and select a company above to get started.</p>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -691,22 +691,22 @@ export function TrackedList({ tracked, loading, max, onRemove }: {
 function TrackedCompanyItem({ company, onRemove }: { company: TrackedCompany; onRemove: (id: string) => void }) {
   const summary = filterSummary(company.filters)
   return (
-    <div style={{ background: 'rgb(var(--ink-rgb) / 0.06)', border: '1px solid rgb(var(--ink-rgb) / 0.55)', borderRadius: '4px', padding: '10px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+    <div style={{ backgroundColor: 'var(--surface-raised)', backgroundClip: 'padding-box', border: '1px solid var(--border-strong)', borderRadius: '4px', padding: '10px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-        <div style={{ width: '28px', height: '28px', borderRadius: '4px', background: 'rgb(var(--ink-rgb) / 0.05)', border: '1px solid rgb(var(--ink-rgb) / 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: 'var(--text-tertiary)' }}>
+        <div style={{ width: '28px', height: '28px', borderRadius: '4px', backgroundColor: 'rgb(var(--ink-rgb) / 0.05)', backgroundClip: 'padding-box', border: '1px solid var(--border-strong)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: 'var(--text-soft)' }}>
           <SearchIcon size={12} />
         </div>
         <div style={{ minWidth: 0 }}>
           <p style={{ color: 'var(--text-secondary)', fontSize: '12px', fontWeight: 500, marginBottom: '2px' }}>{company.company_name}</p>
-          <p style={{ color: 'var(--text-muted)', fontSize: '10px', overflowX: 'auto', whiteSpace: 'nowrap', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none', msOverflowStyle: 'none' }}>{summary}</p>
+          <p style={{ color: 'var(--text-soft)', fontSize: '10px', overflowX: 'auto', whiteSpace: 'nowrap', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none', msOverflowStyle: 'none' }}>{summary}</p>
         </div>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-        <span style={{ color: 'var(--text-subtle)', fontSize: '10px' }}>{new Date(company.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+        <span style={{ color: 'var(--text-soft)', fontSize: '10px' }}>{new Date(company.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
         <button onClick={() => onRemove(company.id)}
-          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', borderRadius: '4px', background: 'transparent', border: '1px solid transparent', color: 'var(--text-muted)', cursor: 'pointer', transition: 'all 150ms' }}
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '22px', height: '22px', borderRadius: '4px', background: 'transparent', border: '1px solid transparent', color: 'var(--text-soft)', cursor: 'pointer', transition: 'all 150ms' }}
           onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgb(var(--palette-red-400-rgb) / 0.1)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgb(var(--palette-red-400-rgb) / 0.2)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-danger)' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'transparent'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'transparent'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-muted)' }}
+          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'transparent'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'transparent'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-soft)' }}
           aria-label={`Remove ${company.company_name}`}>
           <XIcon size={10} />
         </button>
@@ -717,44 +717,45 @@ function TrackedCompanyItem({ company, onRemove }: { company: TrackedCompany; on
 
 export function CapNotice({ max }: { max: number }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 12px', background: 'rgb(var(--ink-rgb) / 0.03)', border: '1px solid rgb(var(--ink-rgb) / 0.08)', borderRadius: '4px', marginBottom: '16px' }}>
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 12px', backgroundColor: 'rgb(var(--ink-rgb) / 0.03)', backgroundClip: 'padding-box', border: '1px solid var(--border-strong)', borderRadius: '4px', marginBottom: '16px' }}>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--text-soft)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
         <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
       </svg>
-      <p style={{ color: 'var(--text-tertiary)', fontSize: '11px' }}>
+      <p style={{ color: 'var(--text-soft)', fontSize: '11px' }}>
         You can track up to <strong>{max} companies</strong>. Matched jobs appear below and are kept for 7 days — save any you want to keep.
       </p>
     </div>
   )
 }
 
-export function MatchedJobsPanel({ jobs, loading, trackedCount }: {
+export function MatchedJobsPanel({ jobs, loading, trackedCount, fieldMaps }: {
   jobs: Job[]
   loading: boolean
   trackedCount: number
+  fieldMaps?: { category: Record<number, string>; subCategory: Record<number, string> }
 }) {
   return (
-    <div style={{ background: 'var(--surface-raised)', border: '1px solid rgb(var(--ink-rgb) / 0.06)', borderRadius: '4px', overflow: 'hidden' }}>
-      <div style={{ padding: '12px 14px', borderBottom: '1px solid rgb(var(--ink-rgb) / 0.06)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+    <div style={{ backgroundColor: 'var(--surface-raised)', backgroundClip: 'padding-box', border: '1px solid var(--border-strong)', borderRadius: '4px', overflow: 'hidden' }}>
+      <div style={{ padding: '12px 14px', borderBottom: '1px solid var(--border-strong)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{ color: 'var(--text-secondary)', fontSize: '12px', fontWeight: 600 }}>Matched Jobs</span>
         {!loading && jobs.length > 0 && (
-          <span style={{ color: 'var(--text-subtle)', fontSize: '11px' }}>{jobs.length} result{jobs.length !== 1 ? 's' : ''}</span>
+          <span style={{ color: 'var(--text-soft)', fontSize: '11px' }}>{jobs.length} result{jobs.length !== 1 ? 's' : ''}</span>
         )}
       </div>
 
       <div style={{ padding: '12px 16px 16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '7px', padding: '7px 11px', background: 'rgb(var(--ink-rgb) / 0.03)', border: '1px solid rgb(var(--ink-rgb) / 0.07)', borderRadius: '4px', marginBottom: '14px' }}>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '7px', padding: '7px 11px', backgroundColor: 'rgb(var(--ink-rgb) / 0.03)', backgroundClip: 'padding-box', border: '1px solid var(--border-strong)', borderRadius: '4px', marginBottom: '14px' }}>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--text-soft)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
             <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
           </svg>
-          <p style={{ color: 'var(--text-tertiary)', fontSize: '11px' }}>
+          <p style={{ color: 'var(--text-soft)', fontSize: '11px' }}>
             Matched jobs shown for <strong>7 days</strong>. Save jobs you want to keep — saved jobs never expire.
           </p>
         </div>
 
         {loading ? (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
-            {[...Array(4)].map((_, i) => <div key={i} style={{ background: 'var(--surface-panel)', borderRadius: '4px', height: '160px', border: '1px solid rgb(var(--ink-rgb) / 0.06)' }} />)}
+            {[...Array(4)].map((_, i) => <div key={i} style={{ background: 'var(--surface-panel)', borderRadius: '4px', height: '160px', border: '1px solid var(--border-strong)' }} />)}
           </div>
         ) : jobs.length === 0 ? (
           <div style={{ padding: '40px 20px', textAlign: 'center' }}>
@@ -764,14 +765,14 @@ export function MatchedJobsPanel({ jobs, loading, trackedCount }: {
               </svg>
             </div>
             <p style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: 500, marginBottom: '4px' }}>No matches yet</p>
-            <p style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
+            <p style={{ color: 'var(--text-soft)', fontSize: '11px' }}>
               {trackedCount === 0 ? 'Track a company to start getting matches.' : 'Matches arrive once per day during the nightly run.'}
             </p>
           </div>
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
             {jobs.map(job => (
-              <DarkJobCard key={job.job_id} job={job} showSave={true} showDelete={false} />
+              <DarkJobCard key={job.job_id} job={job} showSave={true} showDelete={false} fieldCategoryMap={fieldMaps?.category} fieldSubCategoryMap={fieldMaps?.subCategory} />
             ))}
           </div>
         )}

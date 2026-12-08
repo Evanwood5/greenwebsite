@@ -35,6 +35,7 @@ html {
   /* neutral */
   --palette-neutral-50: #fafafa;
   --palette-neutral-100: #f3f4f6;
+  --palette-neutral-125: #ececef;
   --palette-neutral-200: #e4e4e7;
   --palette-neutral-400: #a1a1aa;
   --palette-neutral-450: #9ca3af;
@@ -44,7 +45,9 @@ html {
   --palette-neutral-700: #3f3f46;
   --palette-neutral-715: #374151;
   --palette-neutral-720: #333333;
+  --palette-neutral-735: #2e2e2e;
   --palette-neutral-750: #2a2a2a;
+  --palette-neutral-775: #262626;
   --palette-neutral-800: #1e1e1e;
   --palette-neutral-840: #111827;
   --palette-neutral-850: #141414;
@@ -63,6 +66,7 @@ html {
   --palette-green-400: #4ade80;
   --palette-green-450: #22c55e;
   --palette-green-500: #29c115;
+  --palette-green-525: #21a511;
   --palette-green-550: #1a8a0d;
   --palette-green-600: #1a7a0a;
   --palette-green-650: #1f6b1a;
@@ -157,6 +161,7 @@ html {
      Used for translucent colors: rgb(var(--palette-white-rgb) / 0.06)
      ---------------------------------------------------------------------- */
   --palette-white-rgb: 255 255 255;
+  --palette-neutral-100-rgb: 243 244 246;
   --palette-black-rgb: 0 0 0;
   --palette-neutral-500-rgb: 113 113 122;
   --palette-neutral-800-rgb: 30 30 30;
@@ -225,7 +230,8 @@ html {
   --shadow-rgb: var(--palette-black-rgb);           /* box-shadow color */
   --surface-app-rgb: var(--palette-neutral-950-rgb);
   --surface-raised-rgb: var(--palette-neutral-800-rgb);
-  --surface-card: var(--palette-neutral-900);
+  --surface-card: var(--palette-neutral-775);       /* gray card, one step above the panel */
+  --surface-card-hover: var(--palette-neutral-735); /* card brightens slightly on hover */
   --text-soft: var(--palette-neutral-400);
   --chart-axis: var(--palette-neutral-475);
   --chart-grid: var(--palette-neutral-720);
@@ -254,15 +260,16 @@ html {
    data-dashboard-theme on <html> (see lib/utils/dashboardTheme.ts).
    Scoped to .theme-dashboard so marketing and auth pages are unaffected. */
 html[data-dashboard-theme="light"] .theme-dashboard {
-  --surface-app: var(--palette-white);
-  --surface-panel: var(--palette-neutral-100);
-  --surface-raised: var(--palette-white);
+  --surface-app: var(--palette-neutral-100);     /* header bar: off-white instead of pure white */
+  --surface-panel: var(--palette-neutral-125);   /* main background + sidebar: light gray so panels stand out */
+  --surface-raised: var(--palette-neutral-100);  /* panels, tables, filters: off-white, a step above the gray background */
   --surface-elevated: var(--palette-white);
   --surface-card: var(--palette-white);
+  --surface-card-hover: var(--palette-neutral-50);  /* card darkens slightly on hover */
   --surface-hover: rgb(var(--palette-black-rgb) / 0.04);
   --surface-active: rgb(var(--palette-black-rgb) / 0.06);
-  --surface-app-rgb: var(--palette-white-rgb);
-  --surface-raised-rgb: var(--palette-white-rgb);
+  --surface-app-rgb: var(--palette-neutral-100-rgb);
+  --surface-raised-rgb: var(--palette-neutral-100-rgb);
 
   --text-primary: var(--palette-neutral-900);
   --text-strong: var(--palette-neutral-900);

@@ -7,6 +7,7 @@ import {
   trackedCompaniesResource,
   trackedMatchesResource,
   companyOptionsResource,
+  fieldMapsResource,
 } from '@/lib/services/dashboardData'
 import { fetchSubfields } from '@/lib/services/fields'
 import { fetchCompanyCities } from '@/lib/services/cities'
@@ -45,6 +46,7 @@ export default function TrackingPage() {
   const trackedState = useResource(trackedRes)
   const matchesState = useResource(matchesRes)
   const companyOptionsState = useResource(companyOptionsResource)
+  const fieldMaps = useResource(fieldMapsResource).data
 
   const tracked: TrackedCompany[] = trackedState.data ?? []
   const matchedJobs = matchesState.data ?? []
@@ -143,12 +145,12 @@ export default function TrackingPage() {
 
         {/* Header */}
         <div style={{ marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div style={{ width: '34px', height: '34px', borderRadius: '4px', background: 'rgb(var(--ink-rgb) / 0.05)', border: '1px solid rgb(var(--ink-rgb) / 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-soft)', flexShrink: 0 }}>
+          <div style={{ width: '34px', height: '34px', borderRadius: '4px', backgroundColor: 'rgb(var(--ink-rgb) / 0.05)', backgroundClip: 'padding-box', border: '1px solid var(--border-strong)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-soft)', flexShrink: 0 }}>
             <SearchIcon size={16} />
           </div>
           <div>
             <h1 style={{ color: 'var(--text-strong)', fontSize: '18px', fontWeight: 600, marginBottom: '1px', letterSpacing: '-0.02em' }}>Company Tracking</h1>
-            <p style={{ color: 'var(--text-muted)', fontSize: '12px' }}>Follow specific companies and filter the roles you care about. New matching jobs are delivered daily.</p>
+            <p style={{ color: 'var(--text-soft)', fontSize: '12px' }}>Follow specific companies and filter the roles you care about. New matching jobs are delivered daily.</p>
           </div>
         </div>
 
@@ -185,7 +187,7 @@ export default function TrackingPage() {
           </div>
 
           {/* Right — matched jobs */}
-          <MatchedJobsPanel jobs={matchedJobs} loading={!trackedState.loaded || !matchesState.loaded} trackedCount={tracked.length} />
+          <MatchedJobsPanel jobs={matchedJobs} loading={!trackedState.loaded || !matchesState.loaded} trackedCount={tracked.length} fieldMaps={fieldMaps} />
 
         </div>
       </div>

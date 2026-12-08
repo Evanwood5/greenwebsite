@@ -14,6 +14,7 @@ import {
   preferencesResource,
   resumeMatchesResource,
   michiganCitiesResource,
+  fieldMapsResource,
 } from '@/lib/services/dashboardData'
 import {
   emptyPref,
@@ -39,6 +40,7 @@ export default function ResumePage() {
   const prefs = useResource(prefsRes)
   const matches = useResource(matchesRes)
   const michiganCities = useResource(michiganCitiesResource).data ?? []
+  const fieldMaps = useResource(fieldMapsResource).data
 
   const resumeUploaded = status.data ?? false
   const pref1 = prefs.data?.[1] ?? emptyPref
@@ -186,6 +188,7 @@ export default function ResumePage() {
             jobs={matchedJobs}
             loading={!matches.loaded || !status.loaded}
             resumeUploaded={resumeUploaded}
+            fieldMaps={fieldMaps}
           />
 
         </div>

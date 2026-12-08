@@ -66,7 +66,7 @@ export default function ContactSection() {
                   className="w-10 h-10 rounded-lg flex items-center justify-center mb-5"
                   style={{ background: 'rgb(var(--palette-discord-500-rgb) / 0.07)' }}
                 >
-                  <Image src="/disc.png" alt="Discord" width={20} height={20} />
+                  <Image src="/disc.png" alt="Discord" width={20} height={15} />
                 </div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.15em] mb-2" style={{ color: 'var(--palette-discord-500)' }}>Community</p>
                 <h3 className="text-2xl font-bold mb-3" style={{ color: 'var(--palette-forest-700)', letterSpacing: '-0.02em' }}>Join our Discord</h3>

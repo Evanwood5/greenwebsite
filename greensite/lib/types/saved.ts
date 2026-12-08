@@ -25,10 +25,11 @@ export interface SavedJob {
 export const STATUS_OPTIONS: JobStatus[] = ['Saved', 'Applied', 'Interview', 'Offer']
 
 export const STATUS_STYLE: Record<JobStatus, { color: string; background: string; border: string }> = {
-  Saved:     { color: 'var(--palette-neutral-450)', background: 'var(--palette-neutral-800)', border: 'var(--palette-neutral-715)' },
-  Applied:   { color: 'var(--palette-blue-400)', background: 'var(--palette-navy-800)', border: 'var(--palette-blue-700)' },
-  Interview: { color: 'var(--palette-orange-400)', background: 'var(--palette-orange-950)', border: 'var(--palette-orange-700)' },
-  Offer:     { color: 'var(--palette-green-400)', background: 'var(--palette-green-950)', border: 'var(--palette-green-700)' },
+  // Tinted pills (same style as the job-type badges) so they adapt to light and dark mode.
+  Saved:     { color: 'var(--text-soft)',          background: 'rgb(var(--ink-rgb) / 0.05)',               border: 'var(--border-strong)' },
+  Applied:   { color: 'var(--text-info)',          background: 'rgb(var(--palette-blue-400-rgb) / 0.1)',   border: 'rgb(var(--palette-blue-400-rgb) / 0.3)' },
+  Interview: { color: 'var(--palette-orange-500)', background: 'rgb(var(--palette-orange-500-rgb) / 0.1)', border: 'rgb(var(--palette-orange-500-rgb) / 0.3)' },
+  Offer:     { color: 'var(--text-success)',       background: 'rgb(var(--palette-green-500-rgb) / 0.1)',  border: 'rgb(var(--palette-green-500-rgb) / 0.3)' },
 }
 
 export function formatDate(iso: string) {

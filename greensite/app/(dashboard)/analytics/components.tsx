@@ -58,7 +58,8 @@ const FIELDS: { id: Field; label: string; icon: React.ReactNode }[] = [
     label: 'Science',
     icon: (
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9 2h6M10 2v4l-4 7a4 4 0 004 4h4a4 4 0 004-4l-4-7V2"/>
+        {/* Same flask as the job cards; spans y 3–21 so it's vertically centered like the other icons. */}
+        <path d="M9 3h6"/><path d="M10 3v6L4.5 18.5A1.7 1.7 0 006 21h12a1.7 1.7 0 001.5-2.5L14 9V3"/><path d="M7.5 15h9"/>
       </svg>
     ),
   },
@@ -71,8 +72,9 @@ export function FieldSelector({ value, onChange }: { value: Field; onChange: (fi
         style={{
           display: "inline-flex",
           alignItems: "center",
-          background: "rgb(var(--ink-rgb) / 0.03)",
-          border: "1px solid rgb(var(--ink-rgb) / 0.08)",
+          backgroundColor: "rgb(var(--ink-rgb) / 0.03)",
+          backgroundClip: "padding-box",
+          border: "1px solid var(--border-strong)",
           borderRadius: 4,
           padding: 3,
           gap: 2,
@@ -90,9 +92,9 @@ export function FieldSelector({ value, onChange }: { value: Field; onChange: (fi
                 gap: 6,
                 padding: "6px 14px",
                 borderRadius: 4,
-                border: isActive ? "1px solid rgb(var(--ink-rgb) / 0.1)" : "1px solid transparent",
+                border: isActive ? "1px solid var(--border-strong)" : "1px solid transparent",
                 background: isActive ? "rgb(var(--ink-rgb) / 0.08)" : "transparent",
-                color: isActive ? "var(--text-strong)" : "var(--text-tertiary)",
+                color: isActive ? "var(--text-strong)" : "var(--text-soft)",
                 fontSize: 12,
                 fontWeight: isActive ? 600 : 400,
                 cursor: "pointer",
@@ -109,7 +111,7 @@ export function FieldSelector({ value, onChange }: { value: Field; onChange: (fi
               }}
               onMouseLeave={(e) => {
                 if (!isActive) {
-                  e.currentTarget.style.color = "var(--text-tertiary)";
+                  e.currentTarget.style.color = "var(--text-soft)";
                   e.currentTarget.style.background = "transparent";
                 }
               }}
@@ -153,7 +155,7 @@ export function LocationFilter({
         style={{
           fontSize: 12,
           fontWeight: 600,
-          color: "var(--text-tertiary)",
+          color: "var(--text-soft)",
           letterSpacing: "0.01em",
           whiteSpace: "nowrap",
         }}
@@ -170,7 +172,7 @@ export function LocationFilter({
             justifyContent: "space-between",
             padding: "7px 10px",
             borderRadius: "4px",
-            border: `1px solid ${open ? "rgb(var(--ink-rgb) / 0.15)" : "rgb(var(--ink-rgb) / 0.08)"}`,
+            border: `1px solid ${open ? "rgb(var(--ink-rgb) / 0.3)" : "var(--border-strong)"}`,
             background: open
               ? "rgb(var(--ink-rgb) / 0.06)"
               : "rgb(var(--ink-rgb) / 0.03)",
@@ -300,7 +302,7 @@ export function TimeframeFilter({
         style={{
           fontSize: 12,
           fontWeight: 600,
-          color: "var(--text-tertiary)",
+          color: "var(--text-soft)",
           letterSpacing: "0.01em",
           whiteSpace: "nowrap",
         }}
@@ -317,7 +319,7 @@ export function TimeframeFilter({
             justifyContent: "space-between",
             padding: "7px 10px",
             borderRadius: "4px",
-            border: `1px solid ${open ? "rgb(var(--ink-rgb) / 0.15)" : "rgb(var(--ink-rgb) / 0.08)"}`,
+            border: `1px solid ${open ? "rgb(var(--ink-rgb) / 0.3)" : "var(--border-strong)"}`,
             background: open
               ? "rgb(var(--ink-rgb) / 0.06)"
               : "rgb(var(--ink-rgb) / 0.03)",
@@ -506,8 +508,9 @@ function Modal({ open, onClose, title, children }: {
         aria-modal="true"
         aria-label={title}
         style={{
-          background: 'var(--surface-raised)',
-          border: '1px solid rgb(var(--ink-rgb) / 0.14)',
+          backgroundColor: 'var(--surface-raised)',
+          backgroundClip: 'padding-box',
+          border: '1px solid var(--border-strong)',
           borderRadius: 4,
           width: '100%',
           maxWidth: 560,
@@ -525,11 +528,11 @@ function Modal({ open, onClose, title, children }: {
             justifyContent: 'space-between',
             gap: 16,
             padding: 16,
-            borderBottom: '1px solid rgb(var(--ink-rgb) / 0.09)',
+            borderBottom: '1px solid var(--border-strong)',
             flexShrink: 0,
           }}
         >
-          <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+          <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-soft)' }}>
             {title}
           </p>
           <button
@@ -638,8 +641,9 @@ export function TopHiringCompaniesList({ data, title }: { data: Company[]; title
   return (
     <div
       style={{
-        background: "var(--surface-raised)",
-        borderRadius: 4, border: "1px solid rgb(var(--ink-rgb) / 0.06)",
+        backgroundColor: "var(--surface-raised)",
+        backgroundClip: "padding-box",
+        borderRadius: 4, border: "1px solid var(--border-strong)",
         padding: 16,
         color: "var(--text-secondary)",
         height: "100%",
@@ -651,15 +655,16 @@ export function TopHiringCompaniesList({ data, title }: { data: Company[]; title
         alignItems: "center",
         marginBottom: 12,
       }}>
-        <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--text-muted)" }}>
+        <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--text-soft)" }}>
           {title}
         </p>
         {canExpand && (
           <button
             onClick={() => setModalOpen(true)}
             style={{
-              background: "rgb(var(--ink-rgb) / 0.06)",
-              border: "1px solid rgb(var(--ink-rgb) / 0.12)",
+              backgroundColor: "rgb(var(--ink-rgb) / 0.06)",
+              backgroundClip: "padding-box",
+              border: "1px solid var(--border-strong)",
               borderRadius: 4,
               color: "var(--text-soft)",
               fontSize: 11,
@@ -762,8 +767,9 @@ export function TopCitiesChart({ data, title }: { data: City[]; title: string })
   return (
     <div
       style={{
-        background: "var(--surface-raised)",
-        borderRadius: 4, border: "1px solid rgb(var(--ink-rgb) / 0.06)",
+        backgroundColor: "var(--surface-raised)",
+        backgroundClip: "padding-box",
+        borderRadius: 4, border: "1px solid var(--border-strong)",
         padding: 16,
         color: "var(--text-secondary)",
         height: "100%",
@@ -775,15 +781,16 @@ export function TopCitiesChart({ data, title }: { data: City[]; title: string })
         alignItems: "center",
         marginBottom: 14,
       }}>
-        <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--text-muted)" }}>
+        <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--text-soft)" }}>
           {title}
         </p>
         {canExpand && (
           <button
             onClick={() => setModalOpen(true)}
             style={{
-              background: "rgb(var(--ink-rgb) / 0.06)",
-              border: "1px solid rgb(var(--ink-rgb) / 0.12)",
+              backgroundColor: "rgb(var(--ink-rgb) / 0.06)",
+              backgroundClip: "padding-box",
+              border: "1px solid var(--border-strong)",
               borderRadius: 4,
               color: "var(--text-soft)",
               fontSize: 11,
@@ -808,6 +815,11 @@ export function TopCitiesChart({ data, title }: { data: City[]; title: string })
     </div>
   );
 }
+
+// ResponsiveContainer starts at -1×-1 until it measures its parent, which makes
+// recharts log a "width(-1) and height(-1)" warning on every mount in dev.
+// A tiny positive starting size avoids that; the real size replaces it right away.
+const CHART_INITIAL_SIZE = { width: 1, height: 1 }
 
 const COLORS = [
   "var(--palette-green-500)",
@@ -877,14 +889,15 @@ export function SubcategoryTrendChart({
     return (
       <div style={{
         height: "100%",
-        background: "var(--surface-raised)",
+        backgroundColor: "var(--surface-raised)",
         borderRadius: 16,
         padding: 16,
         color: "var(--text-strong)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        border: "1px solid rgb(var(--ink-rgb) / 0.18)",
+        backgroundClip: "padding-box",
+        border: "1px solid var(--border-strong)",
         boxShadow: "0 0 0 1px rgb(var(--ink-rgb) / 0.04) inset",
       }}>
         Loading trends...
@@ -896,7 +909,7 @@ export function SubcategoryTrendChart({
     <div style={{ height: "100%", background: "var(--surface-raised)", borderRadius: 16, padding: 16, color: "var(--text-strong)" }}>
       <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 12 }}>{title}</h3>
 
-      <ResponsiveContainer width="100%" height="85%">
+      <ResponsiveContainer width="100%" height="85%" initialDimension={CHART_INITIAL_SIZE}>
         <LineChart data={trendData}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
           <XAxis dataKey="date" stroke="var(--chart-axis)" tick={{ fill: 'var(--chart-axis)', fontSize: 11 }} interval={4} />
@@ -959,9 +972,10 @@ const EXPERIENCE_DEFS = [
 ]
 
 const cardStyle: React.CSSProperties = {
-  background: 'var(--surface-raised)',
+  backgroundColor: 'var(--surface-raised)',
+  backgroundClip: 'padding-box',
   borderRadius: 4,
-  border: '1px solid rgb(var(--ink-rgb) / 0.06)',
+  border: '1px solid var(--border-strong)',
   padding: 16,
   color: 'var(--text-secondary)',
   height: '100%',
@@ -974,7 +988,7 @@ const cardTitleStyle: React.CSSProperties = {
   fontWeight: 700,
   letterSpacing: '0.1em',
   textTransform: 'uppercase',
-  color: 'var(--text-muted)',
+  color: 'var(--text-soft)',
   marginBottom: 12,
 }
 
@@ -1002,14 +1016,14 @@ function BreakdownTooltip({
     }}>
       <span style={{ color: slice.color, fontWeight: 600 }}>{slice.label}</span>
       <span style={{ color: 'var(--text-strong)', fontWeight: 600, marginLeft: 8 }}>{slice.value}</span>
-      <span style={{ color: 'var(--text-muted)', marginLeft: 6 }}>{pct}%</span>
+      <span style={{ color: 'var(--text-soft)', marginLeft: 6 }}>{pct}%</span>
     </div>
   )
 }
 
 function EmptyChart() {
   return (
-    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, color: 'var(--text-muted)', minHeight: 160 }}>
+    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, color: 'var(--text-soft)', minHeight: 160 }}>
       No data for this selection
     </div>
   )
@@ -1026,7 +1040,7 @@ export function JobTypePieChart({ jobTypes, title }: { jobTypes: Record<string, 
       {total === 0 ? <EmptyChart /> : (
         <div style={{ flex: 1, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 16, minHeight: 180 }}>
           <div style={{ flex: '1 1 140px', minWidth: 0, height: 180 }}>
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height="100%" initialDimension={CHART_INITIAL_SIZE}>
               <PieChart>
                 <Pie
                   data={visible}
@@ -1051,7 +1065,7 @@ export function JobTypePieChart({ jobTypes, title }: { jobTypes: Record<string, 
                 <span style={{ width: 8, height: 8, borderRadius: 2, background: s.color, flexShrink: 0 }} />
                 <span style={{ color: 'var(--text-secondary)', minWidth: 64 }}>{s.label}</span>
                 <span style={{ color: 'var(--text-strong)', fontWeight: 700, minWidth: 24, textAlign: 'right' }}>{s.value}</span>
-                <span style={{ color: 'var(--text-muted)', fontSize: 11, minWidth: 30, textAlign: 'right' }}>
+                <span style={{ color: 'var(--text-soft)', fontSize: 11, minWidth: 30, textAlign: 'right' }}>
                   {Math.round((s.value / total) * 100)}%
                 </span>
               </div>
@@ -1072,7 +1086,7 @@ export function ExperienceLevelChart({ experienceLevels, title }: { experienceLe
       <p style={cardTitleStyle}>{title}</p>
       {total === 0 ? <EmptyChart /> : (
         <div style={{ flex: 1, minHeight: 200 }}>
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer width="100%" height="100%" initialDimension={CHART_INITIAL_SIZE}>
             <BarChart data={slices} margin={{ top: 20, right: 8, left: 8, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
               <XAxis dataKey="label" stroke="var(--chart-axis)" tick={{ fill: 'var(--chart-axis)', fontSize: 11 }} tickLine={false} />
