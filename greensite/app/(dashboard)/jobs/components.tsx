@@ -41,11 +41,11 @@ function DropdownSelect({ value, onChange, options, disabled }: { value: string;
           borderRadius: '4px',
           border: hasValue
             ? '1px solid rgb(var(--ink-rgb) / 0.18)'
-            : `1px solid ${open ? 'rgb(var(--ink-rgb) / 0.15)' : 'rgb(var(--ink-rgb) / 0.08)'}`,
+            : `1px solid ${open ? 'rgb(var(--ink-rgb) / 0.3)' : 'var(--border-strong)'}`,
           background: hasValue
             ? 'rgb(var(--ink-rgb) / 0.07)'
             : open ? 'rgb(var(--ink-rgb) / 0.06)' : 'rgb(var(--ink-rgb) / 0.03)',
-          color: hasValue ? 'var(--text-secondary)' : open ? 'var(--text-secondary)' : 'var(--text-muted)',
+          color: hasValue ? 'var(--text-secondary)' : open ? 'var(--text-secondary)' : 'var(--text-soft)',
           fontSize: '12px',
           cursor: disabled ? 'not-allowed' : 'pointer',
           textAlign: 'left',
@@ -55,7 +55,7 @@ function DropdownSelect({ value, onChange, options, disabled }: { value: string;
       >
         <span style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0, overflow: 'hidden' }}>
           {selected.icon && (
-            <span style={{ flexShrink: 0, color: hasValue ? 'var(--text-secondary)' : selected.iconColor ?? 'var(--text-muted)', display: 'flex', alignItems: 'center' }}>
+            <span style={{ flexShrink: 0, color: hasValue ? 'var(--text-secondary)' : selected.iconColor ?? 'var(--text-soft)', display: 'flex', alignItems: 'center' }}>
               {selected.icon}
             </span>
           )}
@@ -64,7 +64,7 @@ function DropdownSelect({ value, onChange, options, disabled }: { value: string;
         <svg
           width="11" height="11" viewBox="0 0 24 24" fill="none"
           stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-          style={{ flexShrink: 0, color: hasValue ? 'var(--text-soft)' : 'var(--text-muted)', transition: 'transform 150ms', transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }}
+          style={{ flexShrink: 0, color: hasValue ? 'var(--text-soft)' : 'var(--text-soft)', transition: 'transform 150ms', transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }}
         >
           <polyline points="6 9 12 15 18 9" />
         </svg>
@@ -109,7 +109,7 @@ function DropdownSelect({ value, onChange, options, disabled }: { value: string;
                 onMouseLeave={e => { if (!isActive) (e.currentTarget as HTMLButtonElement).style.background = 'transparent' }}
               >
                 {opt.icon && (
-                  <span style={{ flexShrink: 0, color: opt.iconColor ?? 'var(--text-muted)', display: 'flex', alignItems: 'center' }}>
+                  <span style={{ flexShrink: 0, color: opt.iconColor ?? 'var(--text-soft)', display: 'flex', alignItems: 'center' }}>
                     {opt.icon}
                   </span>
                 )}
@@ -125,15 +125,15 @@ function DropdownSelect({ value, onChange, options, disabled }: { value: string;
 
 export function StatCard({ label, value }: { label: string; value: string }) {
   return (
-    <div style={{ background: 'rgb(var(--ink-rgb) / 0.03)', borderRadius: '4px', padding: '12px 14px', border: '1px solid rgb(var(--ink-rgb) / 0.08)' }}>
-      <p style={{ color: 'var(--text-muted)', fontSize: '9px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '6px' }}>{label}</p>
+    <div style={{ background: 'rgb(var(--ink-rgb) / 0.03)', borderRadius: '4px', padding: '12px 14px', border: '1px solid var(--border-strong)' }}>
+      <p style={{ color: 'var(--text-soft)', fontSize: '9px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '6px' }}>{label}</p>
       <p style={{ color: 'var(--text-strong)', fontSize: '22px', fontWeight: 700, letterSpacing: '-0.02em' }}>{value}</p>
     </div>
   )
 }
 
 const sectionLabelStyle: React.CSSProperties = {
-  color: 'var(--text-muted)',
+  color: 'var(--text-soft)',
   fontSize: '9px',
   fontWeight: 700,
   letterSpacing: '0.1em',
@@ -167,7 +167,7 @@ export function FilterPanel({
 
   return (
     <div style={{ width: '180px', flexShrink: 0, position: 'sticky', top: '0' }}>
-      <div style={{ background: 'var(--surface-raised)', borderRadius: '4px', border: '1px solid rgb(var(--ink-rgb) / 0.06)', padding: '14px' }}>
+      <div style={{ background: 'var(--surface-raised)', borderRadius: '4px', border: '1px solid var(--border-strong)', padding: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)', fontSize: '12px', fontWeight: 600 }}>
             <FilterIcon />
@@ -176,7 +176,7 @@ export function FilterPanel({
           {activeFilterCount > 0 && (
             <button
               onClick={onClear}
-              style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '11px', cursor: 'pointer', padding: '0' }}
+              style={{ background: 'none', border: 'none', color: 'var(--text-soft)', fontSize: '11px', cursor: 'pointer', padding: '0' }}
             >
               Clear all
             </button>
@@ -187,7 +187,7 @@ export function FilterPanel({
           <svg
             width="12" height="12" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-            style={{ position: 'absolute', left: '9px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }}
+            style={{ position: 'absolute', left: '9px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-soft)', pointerEvents: 'none' }}
           >
             <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
@@ -200,7 +200,7 @@ export function FilterPanel({
               width: '100%',
               padding: '8px 28px 8px 28px',
               borderRadius: '4px',
-              border: '1px solid rgb(var(--ink-rgb) / 0.14)',
+              border: '1px solid var(--border-strong)',
               background: 'var(--surface-panel)',
               color: 'var(--text-secondary)',
               fontSize: '12px',
@@ -211,7 +211,7 @@ export function FilterPanel({
           {searchInput && (
             <button
               onClick={() => onSearchInputChange('')}
-              style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '0', lineHeight: 1, fontSize: '14px' }}
+              style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--text-soft)', cursor: 'pointer', padding: '0', lineHeight: 1, fontSize: '14px' }}
             >
               ×
             </button>
@@ -324,7 +324,7 @@ export function LoadMoreButton({ totalRemaining, loading, onLoadMore }: { totalR
       <button
         onClick={onLoadMore}
         disabled={loading}
-        style={{ padding: '8px 20px', background: 'rgb(var(--ink-rgb) / 0.05)', color: 'var(--text-soft)', border: '1px solid rgb(var(--ink-rgb) / 0.1)', borderRadius: '4px', fontWeight: 500, fontSize: '12px', cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.6 : 1 }}
+        style={{ padding: '8px 20px', background: 'rgb(var(--ink-rgb) / 0.05)', color: 'var(--text-soft)', border: '1px solid var(--border-strong)', borderRadius: '4px', fontWeight: 500, fontSize: '12px', cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.6 : 1 }}
       >
         {loading ? 'Loading...' : `Load More (${totalRemaining} remaining)`}
       </button>
