@@ -47,6 +47,7 @@ html {
   --palette-neutral-720: #333333;
   --palette-neutral-735: #2e2e2e;
   --palette-neutral-750: #2a2a2a;
+  --palette-neutral-775: #262626;
   --palette-neutral-800: #1e1e1e;
   --palette-neutral-840: #111827;
   --palette-neutral-850: #141414;
@@ -65,6 +66,7 @@ html {
   --palette-green-400: #4ade80;
   --palette-green-450: #22c55e;
   --palette-green-500: #29c115;
+  --palette-green-525: #21a511;
   --palette-green-550: #1a8a0d;
   --palette-green-600: #1a7a0a;
   --palette-green-650: #1f6b1a;
@@ -228,7 +230,8 @@ html {
   --shadow-rgb: var(--palette-black-rgb);           /* box-shadow color */
   --surface-app-rgb: var(--palette-neutral-950-rgb);
   --surface-raised-rgb: var(--palette-neutral-800-rgb);
-  --surface-card: var(--palette-neutral-735);       /* gray card that stands out from the panel without glaring */
+  --surface-card: var(--palette-neutral-775);       /* gray card, one step above the panel */
+  --surface-card-hover: var(--palette-neutral-735); /* card brightens slightly on hover */
   --text-soft: var(--palette-neutral-400);
   --chart-axis: var(--palette-neutral-475);
   --chart-grid: var(--palette-neutral-720);
@@ -262,6 +265,7 @@ html[data-dashboard-theme="light"] .theme-dashboard {
   --surface-raised: var(--palette-neutral-100);  /* panels, tables, filters: off-white, a step above the gray background */
   --surface-elevated: var(--palette-white);
   --surface-card: var(--palette-white);
+  --surface-card-hover: var(--palette-neutral-50);  /* card darkens slightly on hover */
   --surface-hover: rgb(var(--palette-black-rgb) / 0.04);
   --surface-active: rgb(var(--palette-black-rgb) / 0.06);
   --surface-app-rgb: var(--palette-neutral-100-rgb);

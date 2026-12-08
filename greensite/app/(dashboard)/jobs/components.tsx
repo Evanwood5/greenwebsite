@@ -125,7 +125,7 @@ function DropdownSelect({ value, onChange, options, disabled }: { value: string;
 
 export function StatCard({ label, value }: { label: string; value: string }) {
   return (
-    <div style={{ background: 'rgb(var(--ink-rgb) / 0.03)', backgroundClip: 'padding-box', borderRadius: '4px', padding: '12px 14px', border: '1px solid var(--border-strong)' }}>
+    <div style={{ backgroundColor: 'rgb(var(--ink-rgb) / 0.03)', backgroundClip: 'padding-box', borderRadius: '4px', padding: '12px 14px', border: '1px solid var(--border-strong)' }}>
       <p style={{ color: 'var(--text-soft)', fontSize: '9px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '6px' }}>{label}</p>
       <p style={{ color: 'var(--text-secondary)', fontSize: '22px', fontWeight: 700, letterSpacing: '-0.02em' }}>{value}</p>
     </div>
@@ -167,7 +167,7 @@ export function FilterPanel({
 
   return (
     <div style={{ width: '180px', flexShrink: 0, position: 'sticky', top: '0' }}>
-      <div style={{ background: 'var(--surface-panel)', backgroundClip: 'padding-box', borderRadius: '4px', border: '1px solid var(--border-strong)', padding: '14px' }}>
+      <div style={{ backgroundColor: 'var(--surface-panel)', backgroundClip: 'padding-box', borderRadius: '4px', border: '1px solid var(--border-strong)', padding: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)', fontSize: '12px', fontWeight: 600 }}>
             <FilterIcon />

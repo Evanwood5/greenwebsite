@@ -1,8 +1,9 @@
 export const cardStyle: React.CSSProperties = {
-  background: 'var(--surface-raised)',
+  backgroundColor: 'var(--surface-raised)',
+  backgroundClip: 'padding-box',
   borderRadius: '4px',
   padding: '16px',
-  border: '1px solid var(--border-subtle)',
+  border: '1px solid var(--border-strong)',
   marginBottom: '10px',
 }
 
@@ -12,7 +13,7 @@ export const sectionHeadingStyle: React.CSSProperties = {
 }
 
 export const sectionSubStyle: React.CSSProperties = {
-  color: 'var(--text-muted)', fontSize: '11px', marginBottom: '10px',
+  color: 'var(--text-soft)', fontSize: '11px', marginBottom: '10px',
 }
 
 export function displayLocation(loc: string): string {

@@ -121,7 +121,7 @@ export default function DashboardPage() {
         </div>
 
         {loading ? (
-          <div style={{ color: 'var(--text-muted)', paddingTop: 80, textAlign: 'center', fontSize: 13 }}>Loading...</div>
+          <div style={{ color: 'var(--text-soft)', paddingTop: 80, textAlign: 'center', fontSize: 13 }}>Loading...</div>
         ) : !data ? (
           <div style={{ color: 'var(--text-danger)', paddingTop: 80, textAlign: 'center', fontSize: 13 }}>Failed to load data</div>
         ) : (
@@ -161,8 +161,8 @@ export default function DashboardPage() {
               </div>
             )}
 
-            <div style={{ background: 'var(--surface-raised)', borderRadius: 4, padding: 14, border: '1px solid rgb(var(--ink-rgb) / 0.06)' }}>
-              <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: 12 }}>
+            <div style={{ backgroundColor: 'var(--surface-raised)', backgroundClip: 'padding-box', borderRadius: 4, padding: 14, border: '1px solid var(--border-strong)' }}>
+              <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-soft)', marginBottom: 12 }}>
                 Job Posting Trends by Category
               </p>
               <div style={{ height: 360 }}>

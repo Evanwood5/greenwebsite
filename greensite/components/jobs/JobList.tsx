@@ -178,7 +178,11 @@ export function DarkJobCard({
       flexDirection: 'column',
       gap: '10px',
       position: 'relative',
-    }}>
+      transition: 'background 150ms',
+    }}
+      onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--surface-card-hover)' }}
+      onMouseLeave={(e) => { e.currentTarget.style.background = 'var(--surface-card)' }}
+    >
       {matchScore !== undefined && (
         <div style={{
           position: 'absolute', top: '12px', right: '12px',
@@ -244,7 +248,7 @@ export function DarkJobCard({
             target="_blank"
             rel="noopener noreferrer"
             style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', padding: '7px 10px', background: 'var(--palette-green-550)', color: 'var(--accent-contrast)', border: '1px solid rgb(var(--palette-green-500-rgb) / 0.6)', borderRadius: '6px', fontWeight: 500, fontSize: '12px', textDecoration: 'none', transition: 'background 150ms' }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--palette-green-500)')}
+            onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--palette-green-525)')}
             onMouseLeave={(e) => (e.currentTarget.style.background = 'var(--palette-green-550)')}
           >
             <ExternalLinkIcon /> Apply
@@ -527,7 +531,7 @@ export default function JobList({ jobs, loading, fieldCategoryMap, fieldSubCateg
   const savedSet = new Set(savedJobIds ?? [])
   if (loading) {
     return (
-      <div style={{ background: 'var(--surface-raised)', backgroundClip: 'padding-box', borderRadius: '4px', border: '1px solid var(--border-strong)', overflow: 'hidden' }}>
+      <div style={{ backgroundColor: 'var(--surface-raised)', backgroundClip: 'padding-box', borderRadius: '4px', border: '1px solid var(--border-strong)', overflow: 'hidden' }}>
         {[...Array(8)].map((_, i) => (
           <div key={i} style={{ height: '44px', borderBottom: '1px solid rgb(var(--ink-rgb) / 0.04)', background: i % 2 === 0 ? 'transparent' : 'rgb(var(--ink-rgb) / 0.01)' }} />
         ))}
@@ -557,7 +561,7 @@ export default function JobList({ jobs, loading, fieldCategoryMap, fieldSubCateg
   }
 
   return (
-    <div style={{ background: 'var(--surface-raised)', backgroundClip: 'padding-box', borderRadius: '4px', border: '1px solid var(--border-strong)', overflow: 'hidden' }}>
+    <div style={{ backgroundColor: 'var(--surface-raised)', backgroundClip: 'padding-box', borderRadius: '4px', border: '1px solid var(--border-strong)', overflow: 'hidden' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
         <colgroup>
           <col style={{ width: '44px' }} />
