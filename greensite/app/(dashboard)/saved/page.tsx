@@ -59,17 +59,17 @@ export default function SavedJobsPage()
         {/* Header */}
         <div style={{ marginBottom: '20px' }}>
           <h1 style={{ color: 'var(--text-strong)', fontSize: '18px', fontWeight: 600, marginBottom: '2px', letterSpacing: '-0.02em' }}>Saved Jobs</h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '12px' }}>
+          <p style={{ color: 'var(--text-soft)', fontSize: '12px' }}>
             {loading ? 'Loading...' : `${counts.total} job${counts.total !== 1 ? 's' : ''} saved`}
           </p>
         </div>
 
         {/* Stat cards */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', marginBottom: '16px' }}>
-          <StatCard label="Total Saved" count={counts.total}     color="var(--text-soft)" />
-          <StatCard label="Applied"     count={counts.applied}   color="var(--text-info)" />
-          <StatCard label="Interview"   count={counts.interview} color="var(--palette-orange-400)" />
-          <StatCard label="Offer"       count={counts.offer}     color="var(--text-success)" />
+          <StatCard label="Total Saved" count={counts.total} />
+          <StatCard label="Applied"     count={counts.applied} />
+          <StatCard label="Interview"   count={counts.interview} />
+          <StatCard label="Offer"       count={counts.offer} />
         </div>
 
         {error && (
@@ -82,13 +82,13 @@ export default function SavedJobsPage()
         {loading ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
             {[...Array(5)].map((_, i) => (
-              <div key={i} style={{ background: 'var(--surface-raised)', borderRadius: '4px', height: '52px', border: '1px solid rgb(var(--ink-rgb) / 0.06)' }} />
+              <div key={i} style={{ backgroundColor: 'var(--surface-raised)', backgroundClip: 'padding-box', borderRadius: '4px', height: '52px', border: '1px solid var(--border-strong)' }} />
             ))}
           </div>
         ) : jobs.length === 0 ? (
-          <div style={{ background: 'var(--surface-raised)', borderRadius: '4px', padding: '60px 20px', textAlign: 'center', border: '1px solid rgb(var(--ink-rgb) / 0.06)' }}>
+          <div style={{ backgroundColor: 'var(--surface-raised)', backgroundClip: 'padding-box', borderRadius: '4px', padding: '60px 20px', textAlign: 'center', border: '1px solid var(--border-strong)' }}>
             <p style={{ color: 'var(--text-secondary)', fontSize: '14px', fontWeight: 500, marginBottom: '6px' }}>No saved jobs yet</p>
-            <p style={{ color: 'var(--text-muted)', fontSize: '12px' }}>Hit the bookmark on any job to save it here.</p>
+            <p style={{ color: 'var(--text-soft)', fontSize: '12px' }}>Hit the bookmark on any job to save it here.</p>
           </div>
         ) : (
           <JobsTable jobs={jobs} onStatusChange={handleStatusChange} onDelete={handleDelete} />

@@ -5,9 +5,10 @@ import { CompanyRow, CurrentUpdate, FutureGoal, GoalStatus } from '@/lib/types/u
 import { companyInitials, formatUpdateDate } from '@/lib/utils/updates'
 
 const cardStyle: React.CSSProperties = {
-  background: 'var(--surface-raised)',
+  backgroundColor: 'var(--surface-raised)',
+  backgroundClip: 'padding-box',
   borderRadius: 4,
-  border: '1px solid rgb(var(--ink-rgb) / 0.06)',
+  border: '1px solid var(--border-strong)',
   color: 'var(--text-secondary)',
   overflow: 'hidden',
 }
@@ -18,7 +19,7 @@ const cardHeaderStyle: React.CSSProperties = {
   justifyContent: 'space-between',
   gap: 12,
   padding: '14px 16px',
-  borderBottom: '1px solid rgb(var(--ink-rgb) / 0.06)',
+  borderBottom: '1px solid var(--border-strong)',
 }
 
 const cardTitleStyle: React.CSSProperties = {
@@ -30,7 +31,7 @@ const cardTitleStyle: React.CSSProperties = {
   color: 'var(--text-strong)',
 }
 
-const cardMetaStyle: React.CSSProperties = { fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap' }
+const cardMetaStyle: React.CSSProperties = { fontSize: 11, color: 'var(--text-soft)', whiteSpace: 'nowrap' }
 
 const rowDivider = '1px solid rgb(var(--ink-rgb) / 0.05)'
 
@@ -42,7 +43,7 @@ export function UpdatesHeader() {
   return (
     <div style={{ marginBottom: 20 }}>
       <h1 style={{ fontSize: 20, fontWeight: 600, color: 'var(--text-strong)', marginBottom: 4 }}>Updates</h1>
-      <p style={{ fontSize: 13, color: 'var(--text-tertiary)' }}>
+      <p style={{ fontSize: 13, color: 'var(--text-soft)' }}>
         Companies Greenify pulls jobs from, and what&apos;s new in the app
       </p>
     </div>
@@ -88,8 +89,9 @@ export function TrackedCompaniesCard({
               padding: '7px 10px',
               fontSize: 12,
               borderRadius: 4,
-              border: '1px solid var(--border-default)',
-              background: 'rgb(var(--ink-rgb) / 0.03)',
+              border: '1px solid var(--border-strong)',
+              backgroundColor: 'rgb(var(--ink-rgb) / 0.03)',
+              backgroundClip: 'padding-box',
               color: 'var(--text-strong)',
               outline: 'none',
             }}
@@ -146,7 +148,7 @@ export function TrackedCompaniesCard({
 
 function EmptyRow({ text, danger }: { text: string; danger?: boolean }) {
   return (
-    <div style={{ padding: '24px 0', textAlign: 'center', fontSize: 12, color: danger ? 'var(--text-danger)' : 'var(--text-muted)' }}>
+    <div style={{ padding: '24px 0', textAlign: 'center', fontSize: 12, color: danger ? 'var(--text-danger)' : 'var(--text-soft)' }}>
       {text}
     </div>
   )
@@ -157,7 +159,7 @@ function ItemRow({ title, description, right, last }: { title: string; descripti
     <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, padding: '12px 0', borderBottom: last ? 'none' : rowDivider }}>
       <div style={{ minWidth: 0 }}>
         <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-strong)', marginBottom: 3 }}>{title}</div>
-        {description && <div style={{ fontSize: 12, color: 'var(--text-tertiary)', lineHeight: 1.45 }}>{description}</div>}
+        {description && <div style={{ fontSize: 12, color: 'var(--text-soft)', lineHeight: 1.45 }}>{description}</div>}
       </div>
       <div style={{ flexShrink: 0 }}>{right}</div>
     </div>

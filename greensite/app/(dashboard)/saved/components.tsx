@@ -8,19 +8,20 @@ import { savedJobsResource } from '@/lib/services/dashboardData'
 import { JobStatus, SavedJob, STATUS_OPTIONS, STATUS_STYLE, formatDate } from '@/lib/types/saved'
 import LinkedInButton from '@/components/ui/LinkedInButton'
 
-export function StatCard({ label, count, color }: { label: string; count: number; color: string }) {
+export function StatCard({ label, count }: { label: string; count: number }) {
   return (
     <div style={{
-      background: 'rgb(var(--ink-rgb) / 0.03)',
-      border: '1px solid rgb(var(--ink-rgb) / 0.08)',
+      backgroundColor: 'rgb(var(--ink-rgb) / 0.03)',
+      backgroundClip: 'padding-box',
+      border: '1px solid var(--border-strong)',
       borderRadius: '4px',
       padding: '12px 14px',
       minWidth: 0,
     }}>
-      <p style={{ color: 'var(--text-muted)', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', marginBottom: '6px', textTransform: 'uppercase' }}>
+      <p style={{ color: 'var(--text-soft)', fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', marginBottom: '6px', textTransform: 'uppercase' }}>
         {label}
       </p>
-      <p style={{ color, fontSize: '24px', fontWeight: 700, lineHeight: 1 }}>{count}</p>
+      <p style={{ color: 'var(--text-secondary)', fontSize: '24px', fontWeight: 700, lineHeight: 1 }}>{count}</p>
     </div>
   )
 }
@@ -54,8 +55,9 @@ export function StatusDropdown({
       onChange={handleChange}
       disabled={loading}
       style={{
-        background: style.background,
+        backgroundColor: style.background,
         color: style.color,
+        backgroundClip: 'padding-box',
         border: `1px solid ${style.border}`,
         borderRadius: '4px',
         padding: '4px 8px',
@@ -67,7 +69,7 @@ export function StatusDropdown({
       }}
     >
       {STATUS_OPTIONS.map(s => (
-        <option key={s} value={s}>{s}</option>
+        <option key={s} value={s} style={{ background: 'var(--surface-elevated)', color: 'var(--text-primary)' }}>{s}</option>
       ))}
     </select>
   )
@@ -102,7 +104,7 @@ export function NotesCell({ savedJobId, initial }: { savedJobId: number; initial
     }
   }
 
-  const borderColor = saved ? 'rgb(var(--palette-green-400-rgb) / 0.3)' : 'rgb(var(--ink-rgb) / 0.08)'
+  const borderColor = saved ? 'rgb(var(--palette-green-400-rgb) / 0.3)' : 'var(--border-strong)'
 
   return (
     <textarea
@@ -143,17 +145,17 @@ export function JobsTable({
 
   
   return (
-    <div style={{ background: 'var(--surface-raised)', border: '1px solid rgb(var(--ink-rgb) / 0.06)', borderRadius: '4px', overflow: 'hidden' }}>
+    <div style={{ backgroundColor: 'var(--surface-raised)', backgroundClip: 'padding-box', border: '1px solid var(--border-strong)', borderRadius: '4px', overflow: 'hidden' }}>
       {/* Column headers */}
       <div style={{
         display: 'grid',
         gridTemplateColumns: '2fr 110px 130px 1.2fr 80px',
         gap: '12px',
         padding: '10px 16px',
-        borderBottom: '1px solid rgb(var(--ink-rgb) / 0.06)',
+        borderBottom: '1px solid var(--border-strong)',
       }}>
         {['Job', 'Saved', 'Status', 'Notes', ''].map(h => (
-          <span key={h} style={{ color: 'var(--text-muted)', fontSize: '9px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>{h}</span>
+          <span key={h} style={{ color: 'var(--text-soft)', fontSize: '9px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>{h}</span>
         ))}
       </div>
 
@@ -180,13 +182,13 @@ export function JobsTable({
             >
               {job.job_title ?? 'Untitled'}
             </a>
-            <span style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
+            <span style={{ color: 'var(--text-soft)', fontSize: '11px' }}>
               {[job.company_name, job.locations?.length ? job.locations.join(', ') : null, job.is_remote ? 'Remote' : null].filter(Boolean).join(' · ')}
             </span>
           </div>
 
           {/* Date saved */}
-          <span style={{ color: 'var(--text-muted)', fontSize: '12px', paddingTop: '4px' }}>{formatDate(job.saved_at)}</span>
+          <span style={{ color: 'var(--text-soft)', fontSize: '12px', paddingTop: '4px' }}>{formatDate(job.saved_at)}</span>
 
           {/* Status dropdown */}
           <div style={{ paddingTop: '2px' }}>
@@ -202,7 +204,7 @@ export function JobsTable({
             <button
               onClick={() => onDelete(job.saved_job_id)}
               title="Remove"
-              style={{ background: 'none', border: '1px solid rgb(var(--ink-rgb) / 0.08)', borderRadius: '4px', color: 'var(--text-muted)', fontSize: '14px', cursor: 'pointer', padding: '2px 7px', lineHeight: 1 }}
+              style={{ background: 'none', border: '1px solid var(--border-strong)', borderRadius: '4px', color: 'var(--text-soft)', fontSize: '14px', cursor: 'pointer', padding: '2px 7px', lineHeight: 1 }}
             >
               ×
             </button>

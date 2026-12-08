@@ -272,7 +272,7 @@ export default function AppShell({ children }: AppShellProps) {
         display: 'flex',
         alignItems: 'center',
         flexShrink: 0,
-        borderBottom: '1px solid var(--border-subtle)',
+        borderBottom: '1px solid var(--border-strong)',
         zIndex: 50,
         padding: '0 20px',
       }}>
@@ -293,7 +293,7 @@ export default function AppShell({ children }: AppShellProps) {
               src="/finally.png"
               alt="Greenify logo"
               width={26}
-              height={26}
+              height={37}
               style={{ display: 'block' }}
             />
             <span style={{
@@ -310,9 +310,9 @@ export default function AppShell({ children }: AppShellProps) {
 
           {!collapsed && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <div style={{ width: '1px', height: '16px', background: 'rgb(var(--ink-rgb) / 0.1)' }} />
+              <div style={{ width: '1px', height: '16px', background: 'var(--border-strong)' }} />
               <span style={{
-                color: 'rgb(var(--ink-rgb) / 0.45)',
+                color: 'var(--text-soft)',
                 fontWeight: 500,
                 fontSize: '14px',
                 letterSpacing: '0.12em',
@@ -337,20 +337,21 @@ export default function AppShell({ children }: AppShellProps) {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            background: 'var(--surface-hover)',
-            border: '1px solid var(--border-default)',
+            backgroundColor: 'var(--surface-hover)',
+            backgroundClip: 'padding-box',
+            border: '1px solid var(--border-strong)',
             borderRadius: '8px',
             color: 'var(--text-secondary)',
             cursor: 'pointer',
             transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
           }}
           onMouseOver={(e) => {
-            e.currentTarget.style.background = 'var(--surface-active)'
-            e.currentTarget.style.borderColor = 'var(--border-strong)'
+            e.currentTarget.style.backgroundColor = 'var(--surface-active)'
+            e.currentTarget.style.borderColor = 'rgb(var(--ink-rgb) / 0.3)'
           }}
           onMouseOut={(e) => {
-            e.currentTarget.style.background = 'var(--surface-hover)'
-            e.currentTarget.style.borderColor = 'var(--border-default)'
+            e.currentTarget.style.backgroundColor = 'var(--surface-hover)'
+            e.currentTarget.style.borderColor = 'var(--border-strong)'
           }}
         >
           {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
@@ -364,28 +365,29 @@ export default function AppShell({ children }: AppShellProps) {
               alignItems: 'center',
               gap: '8px',
               padding: '4px 8px 4px 12px',
-              background: profileMenuOpen ? 'rgb(var(--ink-rgb) / 0.07)' : 'rgb(var(--ink-rgb) / 0.03)',
-              border: '1px solid rgb(var(--ink-rgb) / 0.1)',
+              backgroundColor: profileMenuOpen ? 'rgb(var(--ink-rgb) / 0.07)' : 'rgb(var(--ink-rgb) / 0.03)',
+              backgroundClip: 'padding-box',
+              border: `1px solid ${profileMenuOpen ? 'rgb(var(--ink-rgb) / 0.3)' : 'var(--border-strong)'}`,
               borderRadius: '8px',
               cursor: 'pointer',
               transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
             }}
             onMouseOver={(e) => {
               if (!profileMenuOpen) {
-                e.currentTarget.style.background = 'rgb(var(--ink-rgb) / 0.07)'
-                e.currentTarget.style.borderColor = 'var(--border-strong)'
+                e.currentTarget.style.backgroundColor = 'rgb(var(--ink-rgb) / 0.07)'
+                e.currentTarget.style.borderColor = 'rgb(var(--ink-rgb) / 0.3)'
               }
             }}
             onMouseOut={(e) => {
               if (!profileMenuOpen) {
-                e.currentTarget.style.background = 'var(--surface-hover)'
-                e.currentTarget.style.borderColor = 'var(--border-default)'
+                e.currentTarget.style.backgroundColor = 'rgb(var(--ink-rgb) / 0.03)'
+                e.currentTarget.style.borderColor = 'var(--border-strong)'
               }
             }}
           >
             {user?.email && (
               <span style={{
-                color: 'rgb(var(--ink-rgb) / 0.7)',
+                color: 'var(--text-secondary)',
                 fontSize: '12px',
                 fontWeight: 500,
                 letterSpacing: '0.01em',
@@ -402,11 +404,11 @@ export default function AppShell({ children }: AppShellProps) {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: 'rgb(var(--ink-rgb) / 0.75)',
+              color: 'var(--text-soft)',
             }}>
               <UserIcon size={13} />
             </div>
-            <div style={{ color: 'rgb(var(--ink-rgb) / 0.2)', marginRight: '2px' }}>
+            <div style={{ color: 'var(--text-soft)', marginRight: '2px' }}>
               <ChevronDownIcon size={11} />
             </div>
           </button>
@@ -416,9 +418,10 @@ export default function AppShell({ children }: AppShellProps) {
               position: 'absolute',
               top: '42px',
               right: 0,
-              background: 'rgb(var(--surface-raised-rgb) / 0.95)',
+              backgroundColor: 'rgb(var(--surface-raised-rgb) / 0.95)',
+              backgroundClip: 'padding-box',
               backdropFilter: 'blur(16px)',
-              border: '1px solid rgb(var(--ink-rgb) / 0.1)',
+              border: '1px solid var(--border-strong)',
               borderRadius: '12px',
               overflow: 'hidden',
               minWidth: '180px',
@@ -426,9 +429,9 @@ export default function AppShell({ children }: AppShellProps) {
               zIndex: 100,
               animation: 'fadeIn 0.2s ease-out',
             }}>
-              <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-subtle)' }}>
+              <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-strong)' }}>
                 <p style={{ color: 'var(--text-strong)', fontSize: '12px', fontWeight: 600, marginBottom: '2px' }}>{user?.email?.split('@')[0]}</p>
-                <p style={{ color: 'rgb(var(--ink-rgb) / 0.4)', fontSize: '11px', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user?.email}</p>
+                <p style={{ color: 'var(--text-soft)', fontSize: '11px', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user?.email}</p>
               </div>
               <Link
                 href="/account"
@@ -487,7 +490,7 @@ export default function AppShell({ children }: AppShellProps) {
           minWidth: sidebarWidth,
           height: '100%',
           background: 'var(--surface-panel)',
-          borderRight: '1px solid var(--border-subtle)',
+          borderRight: '1px solid var(--border-strong)',
           display: 'flex',
           flexDirection: 'column',
           transition: 'width 200ms ease, min-width 200ms ease',
@@ -500,7 +503,7 @@ export default function AppShell({ children }: AppShellProps) {
               <div key={section.header} style={{ marginBottom: sIdx < navSections.length - 1 ? '8px' : 0 }}>
                 {!collapsed && (
                   <div style={{
-                    color: 'var(--text-muted)',
+                    color: 'var(--text-soft)',
                     fontSize: '10px',
                     fontWeight: 600,
                     letterSpacing: '0.08em',
@@ -530,7 +533,7 @@ export default function AppShell({ children }: AppShellProps) {
                     borderRadius: '4px',
                     marginBottom: '2px',
                     background: isActive ? 'var(--surface-active)' : 'transparent',
-                    color: isActive ? 'var(--text-strong)' : 'var(--text-tertiary)',
+                    color: isActive ? 'var(--text-strong)' : 'var(--text-soft)',
                     textDecoration: 'none',
                     fontSize: '13px',
                     fontWeight: isActive ? 500 : 400,
@@ -549,7 +552,7 @@ export default function AppShell({ children }: AppShellProps) {
                   onMouseOut={(e) => {
                     if (!isActive) {
                       e.currentTarget.style.background = 'transparent'
-                      e.currentTarget.style.color = 'var(--text-tertiary)'
+                      e.currentTarget.style.color = 'var(--text-soft)'
                     }
                   }}
                 >
@@ -587,7 +590,7 @@ export default function AppShell({ children }: AppShellProps) {
             ))}
           </nav>
 
-          <div style={{ padding: '10px 12px', borderTop: '1px solid rgb(var(--ink-rgb) / 0.05)' }}>
+          <div style={{ padding: '10px 12px', borderTop: '1px solid var(--border-strong)' }}>
             <button
               onClick={() => setCollapsed(!collapsed)}
               style={{
@@ -599,14 +602,14 @@ export default function AppShell({ children }: AppShellProps) {
                 borderRadius: '7px',
                 background: 'transparent',
                 border: 'none',
-                color: 'rgb(var(--ink-rgb) / 0.35)',
+                color: 'var(--text-soft)',
                 fontSize: '13px',
                 fontWeight: 500,
                 cursor: 'pointer',
                 transition: 'color 150ms',
               }}
-              onMouseOver={(e) => { e.currentTarget.style.color = 'rgb(var(--ink-rgb) / 0.7)' }}
-              onMouseOut={(e) => { e.currentTarget.style.color = 'rgb(var(--ink-rgb) / 0.35)' }}
+              onMouseOver={(e) => { e.currentTarget.style.color = 'var(--text-secondary)' }}
+              onMouseOut={(e) => { e.currentTarget.style.color = 'var(--text-soft)' }}
             >
               {!collapsed && <span>Collapse</span>}
               {collapsed ? <ChevronsRightIcon /> : <ChevronsLeftIcon />}
