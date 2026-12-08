@@ -11,14 +11,14 @@ to enforce this.
 Raw values captured from the existing UI. Pass A kept every distinct color so the
 UI stayed pixel-identical. Pass B merged only near-identical shades that serve the
 same purpose (see [Pass B merges](#pass-b-merges)); the remaining primitives are
-**81 hex colors** (`neutral-735` was added later for the dark job card surface).
+**82 hex colors** (`neutral-735` and `neutral-125` were added later for the dark job card surface and the light dashboard background).
 
 Names describe hue and lightness (for example `--palette-forest-800`), not usage.
 Semantic roles belong on the semantic layer below.
 
 ### 2. RGB channels (`--palette-*-rgb`)
 
-Channel triplets used for translucent colors (**26 tokens**):
+Channel triplets used for translucent colors (**27 tokens**):
 
 ```css
 rgb(var(--palette-white-rgb) / 0.06)

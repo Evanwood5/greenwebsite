@@ -35,6 +35,7 @@ html {
   /* neutral */
   --palette-neutral-50: #fafafa;
   --palette-neutral-100: #f3f4f6;
+  --palette-neutral-125: #ececef;
   --palette-neutral-200: #e4e4e7;
   --palette-neutral-400: #a1a1aa;
   --palette-neutral-450: #9ca3af;
@@ -158,6 +159,7 @@ html {
      Used for translucent colors: rgb(var(--palette-white-rgb) / 0.06)
      ---------------------------------------------------------------------- */
   --palette-white-rgb: 255 255 255;
+  --palette-neutral-100-rgb: 243 244 246;
   --palette-black-rgb: 0 0 0;
   --palette-neutral-500-rgb: 113 113 122;
   --palette-neutral-800-rgb: 30 30 30;
@@ -255,15 +257,15 @@ html {
    data-dashboard-theme on <html> (see lib/utils/dashboardTheme.ts).
    Scoped to .theme-dashboard so marketing and auth pages are unaffected. */
 html[data-dashboard-theme="light"] .theme-dashboard {
-  --surface-app: var(--palette-white);
-  --surface-panel: var(--palette-neutral-100);
-  --surface-raised: var(--palette-white);
+  --surface-app: var(--palette-neutral-100);     /* header bar: off-white instead of pure white */
+  --surface-panel: var(--palette-neutral-125);   /* main background + sidebar: light gray so panels stand out */
+  --surface-raised: var(--palette-neutral-100);  /* panels, tables, filters: off-white, a step above the gray background */
   --surface-elevated: var(--palette-white);
   --surface-card: var(--palette-white);
   --surface-hover: rgb(var(--palette-black-rgb) / 0.04);
   --surface-active: rgb(var(--palette-black-rgb) / 0.06);
-  --surface-app-rgb: var(--palette-white-rgb);
-  --surface-raised-rgb: var(--palette-white-rgb);
+  --surface-app-rgb: var(--palette-neutral-100-rgb);
+  --surface-raised-rgb: var(--palette-neutral-100-rgb);
 
   --text-primary: var(--palette-neutral-900);
   --text-strong: var(--palette-neutral-900);

@@ -460,7 +460,7 @@ function JobTableRow({ job, isLast, index, fieldCategoryMap, fieldSubCategoryMap
       </td>
 
       {/* Location */}
-      <td style={{ ...cellStyle, width: '115px', color: 'var(--text-tertiary)', fontSize: '12px' }}>
+      <td style={{ ...cellStyle, width: '115px', color: 'var(--text-soft)', fontSize: '12px' }}>
         {location}
       </td>
 
@@ -527,7 +527,7 @@ export default function JobList({ jobs, loading, fieldCategoryMap, fieldSubCateg
   const savedSet = new Set(savedJobIds ?? [])
   if (loading) {
     return (
-      <div style={{ background: 'var(--surface-raised)', borderRadius: '4px', border: '1px solid var(--border-strong)', overflow: 'hidden' }}>
+      <div style={{ background: 'var(--surface-raised)', backgroundClip: 'padding-box', borderRadius: '4px', border: '1px solid var(--border-strong)', overflow: 'hidden' }}>
         {[...Array(8)].map((_, i) => (
           <div key={i} style={{ height: '44px', borderBottom: '1px solid rgb(var(--ink-rgb) / 0.04)', background: i % 2 === 0 ? 'transparent' : 'rgb(var(--ink-rgb) / 0.01)' }} />
         ))}
@@ -557,7 +557,7 @@ export default function JobList({ jobs, loading, fieldCategoryMap, fieldSubCateg
   }
 
   return (
-    <div style={{ background: 'var(--surface-raised)', borderRadius: '4px', border: '1px solid var(--border-strong)', overflow: 'hidden' }}>
+    <div style={{ background: 'var(--surface-raised)', backgroundClip: 'padding-box', borderRadius: '4px', border: '1px solid var(--border-strong)', overflow: 'hidden' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
         <colgroup>
           <col style={{ width: '44px' }} />

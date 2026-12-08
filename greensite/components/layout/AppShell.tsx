@@ -338,7 +338,8 @@ export default function AppShell({ children }: AppShellProps) {
             alignItems: 'center',
             justifyContent: 'center',
             background: 'var(--surface-hover)',
-            border: '1px solid var(--border-default)',
+            backgroundClip: 'padding-box',
+            border: '1px solid var(--border-strong)',
             borderRadius: '8px',
             color: 'var(--text-secondary)',
             cursor: 'pointer',
@@ -346,11 +347,11 @@ export default function AppShell({ children }: AppShellProps) {
           }}
           onMouseOver={(e) => {
             e.currentTarget.style.background = 'var(--surface-active)'
-            e.currentTarget.style.borderColor = 'var(--border-strong)'
+            e.currentTarget.style.borderColor = 'rgb(var(--ink-rgb) / 0.3)'
           }}
           onMouseOut={(e) => {
             e.currentTarget.style.background = 'var(--surface-hover)'
-            e.currentTarget.style.borderColor = 'var(--border-default)'
+            e.currentTarget.style.borderColor = 'var(--border-strong)'
           }}
         >
           {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
@@ -365,7 +366,8 @@ export default function AppShell({ children }: AppShellProps) {
               gap: '8px',
               padding: '4px 8px 4px 12px',
               background: profileMenuOpen ? 'rgb(var(--ink-rgb) / 0.07)' : 'rgb(var(--ink-rgb) / 0.03)',
-              border: '1px solid rgb(var(--ink-rgb) / 0.1)',
+              backgroundClip: 'padding-box',
+              border: `1px solid ${profileMenuOpen ? 'rgb(var(--ink-rgb) / 0.3)' : 'var(--border-strong)'}`,
               borderRadius: '8px',
               cursor: 'pointer',
               transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
@@ -373,13 +375,13 @@ export default function AppShell({ children }: AppShellProps) {
             onMouseOver={(e) => {
               if (!profileMenuOpen) {
                 e.currentTarget.style.background = 'rgb(var(--ink-rgb) / 0.07)'
-                e.currentTarget.style.borderColor = 'var(--border-strong)'
+                e.currentTarget.style.borderColor = 'rgb(var(--ink-rgb) / 0.3)'
               }
             }}
             onMouseOut={(e) => {
               if (!profileMenuOpen) {
-                e.currentTarget.style.background = 'var(--surface-hover)'
-                e.currentTarget.style.borderColor = 'var(--border-default)'
+                e.currentTarget.style.background = 'rgb(var(--ink-rgb) / 0.03)'
+                e.currentTarget.style.borderColor = 'var(--border-strong)'
               }
             }}
           >
