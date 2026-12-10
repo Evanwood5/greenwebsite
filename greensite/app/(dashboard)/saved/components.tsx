@@ -7,6 +7,8 @@ import { setResource } from '@/lib/utils/dataCache'
 import { savedJobsResource } from '@/lib/services/dashboardData'
 import { JobStatus, SavedJob, STATUS_OPTIONS, STATUS_STYLE, formatDate } from '@/lib/types/saved'
 import LinkedInButton from '@/components/ui/LinkedInButton'
+import ApplyButton from '@/components/ui/ApplyButton'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 
 export function StatCard({ label, count }: { label: string; count: number }) {
   return (
@@ -140,16 +142,18 @@ export function JobsTable({
 }: {
   jobs: SavedJob[]
   onStatusChange: (id: number, status: JobStatus) => void
-  onDelete: (id: number) => void
+  onDelete: (id: number) => Promise<void>
 }) {
+  // The job awaiting removal confirmation, or null when no popup is open.
+  const [pendingDelete, setPendingDelete] = useState<SavedJob | null>(null)
+  const closeDialog = useCallback(() => setPendingDelete(null), [])
 
-  
   return (
     <div style={{ backgroundColor: 'var(--surface-raised)', backgroundClip: 'padding-box', border: '1px solid var(--border-strong)', borderRadius: '4px', overflow: 'hidden' }}>
       {/* Column headers */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: '2fr 110px 130px 1.2fr 80px',
+        gridTemplateColumns: '2fr 110px 130px 1.2fr 100px',
         gap: '12px',
         padding: '10px 16px',
         borderBottom: '1px solid var(--border-strong)',
@@ -165,7 +169,7 @@ export function JobsTable({
           key={job.saved_job_id}
           style={{
             display: 'grid',
-            gridTemplateColumns: '2fr 110px 130px 1.2fr 80px',
+            gridTemplateColumns: '2fr 110px 130px 1.2fr 100px',
             gap: '12px',
             padding: '12px 16px',
             alignItems: 'start',
@@ -174,14 +178,12 @@ export function JobsTable({
         >
           {/* Job title + company */}
           <div style={{ minWidth: 0, paddingTop: '2px' }}>
-            <a
-              href={job.job_href ?? '#'}
-              target="_blank"
-              rel="noreferrer"
-              style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: 500, textDecoration: 'none', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+            <div
+              title={job.job_title ?? ''}
+              style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
             >
               {job.job_title ?? 'Untitled'}
-            </a>
+            </div>
             <span style={{ color: 'var(--text-soft)', fontSize: '11px' }}>
               {[job.company_name, job.locations?.length ? job.locations.join(', ') : null, job.is_remote ? 'Remote' : null].filter(Boolean).join(' · ')}
             </span>
@@ -199,18 +201,49 @@ export function JobsTable({
           <NotesCell savedJobId={job.saved_job_id} initial={job.notes} />
 
           {/* Actions */}
-          <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end', paddingTop: '2px' }}>
+          {/* Same order as the Jobs table: Apply, LinkedIn, then the red remove button in the Save slot. */}
+          <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end', alignItems: 'center', paddingTop: '2px' }}>
+            <ApplyButton href={job.job_href} />
             <LinkedInButton companyName={job.company_name} />
             <button
-              onClick={() => onDelete(job.saved_job_id)}
+              onClick={() => setPendingDelete(job)}
+              aria-label="Remove saved job"
               title="Remove"
-              style={{ background: 'none', border: '1px solid var(--border-strong)', borderRadius: '4px', color: 'var(--text-soft)', fontSize: '14px', cursor: 'pointer', padding: '2px 7px', lineHeight: 1 }}
+              style={{
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                width: '28px', height: '28px', flexShrink: 0,
+                background: 'rgb(var(--palette-red-500-rgb) / 0.08)',
+                border: '1px solid rgb(var(--palette-red-500-rgb) / 0.2)',
+                borderRadius: '5px', color: 'var(--palette-red-500)',
+                cursor: 'pointer', transition: 'background 150ms',
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.background = 'rgb(var(--palette-red-500-rgb) / 0.2)')}
+              onMouseLeave={(e) => (e.currentTarget.style.background = 'rgb(var(--palette-red-500-rgb) / 0.08)')}
             >
-              ×
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
             </button>
           </div>
         </div>
       ))}
+
+      {pendingDelete && (
+        <ConfirmDialog
+          title="Remove saved job?"
+          message={<>
+            <strong style={{ color: 'var(--text-secondary)' }}>{pendingDelete.job_title ?? 'Untitled'}</strong>
+            {pendingDelete.company_name ? ` at ${pendingDelete.company_name}` : ''} will be removed from your saved jobs, along with its status and notes.
+          </>}
+          confirmLabel="Remove"
+          danger
+          onCancel={closeDialog}
+          onConfirm={async () => {
+            await onDelete(pendingDelete.saved_job_id)
+            setPendingDelete(null)
+          }}
+        />
+      )}
     </div>
   )
 }
