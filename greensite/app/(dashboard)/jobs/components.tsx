@@ -318,16 +318,111 @@ export function ErrorBanner({ message, onRetry }: { message: string; onRetry: ()
   )
 }
 
-export function LoadMoreButton({ totalRemaining, loading, onLoadMore }: { totalRemaining: number; loading: boolean; onLoadMore: () => void }) {
+// Page numbers to show, 0-indexed, with 'gap' for an ellipsis.
+// Always shows first, last, and current ±1, e.g. 1 … 4 5 [6] 7 8 … 25.
+function pageWindow(current: number, total: number): (number | 'gap')[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i)
+  const pages = new Set([0, total - 1, current - 1, current, current + 1])
+  // Near either end, widen so the row keeps a consistent length.
+  if (current <= 2) [1, 2, 3].forEach(p => pages.add(p))
+  if (current >= total - 3) [total - 4, total - 3, total - 2].forEach(p => pages.add(p))
+  const sorted = [...pages].filter(p => p >= 0 && p < total).sort((a, b) => a - b)
+  const out: (number | 'gap')[] = []
+  sorted.forEach((p, i) => {
+    if (i > 0 && p - sorted[i - 1] > 1) out.push('gap')
+    out.push(p)
+  })
+  return out
+}
+
+// "Go to page" box. Typed numbers are 1-indexed; out-of-range values are
+// clamped to the first/last page, and non-numbers are ignored.
+function GoToPage({ currentPage, totalPages, disabled, onPageChange, buttonStyle }: { currentPage: number; totalPages: number; disabled?: boolean; onPageChange: (page: number) => void; buttonStyle: React.CSSProperties }) {
+  const [value, setValue] = useState('')
+
+  const submit = () => {
+    const n = parseInt(value, 10)
+    if (Number.isNaN(n)) return
+    const target = Math.min(Math.max(n, 1), totalPages) - 1
+    setValue('')
+    if (target !== currentPage) onPageChange(target)
+  }
+
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', marginTop: '24px' }}>
+    <form
+      onSubmit={e => { e.preventDefault(); submit() }}
+      style={{ display: 'flex', alignItems: 'center', gap: '6px', marginLeft: '12px' }}
+    >
+      <label htmlFor="jobs-go-to-page" style={{ fontSize: '12px', color: 'var(--text-soft)', whiteSpace: 'nowrap' }}>Go to</label>
+      <input
+        id="jobs-go-to-page"
+        type="text"
+        inputMode="numeric"
+        placeholder={`1–${totalPages}`}
+        value={value}
+        onChange={e => setValue(e.target.value.replace(/\D/g, ''))}
+        disabled={disabled}
+        style={{
+          width: '64px', height: '30px', padding: '0 8px',
+          background: 'rgb(var(--ink-rgb) / 0.03)', color: 'var(--text-primary)',
+          border: '1px solid var(--border-strong)', borderRadius: '4px',
+          fontSize: '12px', outline: 'none',
+        }}
+      />
       <button
-        onClick={onLoadMore}
-        disabled={loading}
-        style={{ padding: '8px 20px', background: 'rgb(var(--ink-rgb) / 0.05)', color: 'var(--text-soft)', border: '1px solid var(--border-strong)', borderRadius: '4px', fontWeight: 500, fontSize: '12px', cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.6 : 1 }}
+        type="submit"
+        disabled={disabled || !value}
+        style={{ ...buttonStyle, ...(disabled || !value ? { opacity: 0.4, cursor: 'not-allowed' } : {}) }}
       >
-        {loading ? 'Loading...' : `Load More (${totalRemaining} remaining)`}
+        Go
       </button>
-    </div>
+    </form>
+  )
+}
+
+export function Pagination({ currentPage, totalPages, disabled, onPageChange }: { currentPage: number; totalPages: number; disabled?: boolean; onPageChange: (page: number) => void }) {
+  if (totalPages <= 1) return null
+
+  const baseBtn: React.CSSProperties = {
+    minWidth: '30px', height: '30px', padding: '0 10px',
+    background: 'rgb(var(--ink-rgb) / 0.05)', color: 'var(--text-soft)',
+    border: '1px solid var(--border-strong)', borderRadius: '4px',
+    fontWeight: 500, fontSize: '12px', cursor: 'pointer',
+  }
+  const activeBtn: React.CSSProperties = {
+    ...baseBtn,
+    background: 'rgb(var(--ink-rgb) / 0.14)', color: 'var(--text-primary)', fontWeight: 700, cursor: 'default',
+  }
+  const disabledStyle = (isDisabled: boolean): React.CSSProperties =>
+    isDisabled ? { opacity: 0.4, cursor: 'not-allowed' } : {}
+
+  const prevDisabled = disabled || currentPage === 0
+  const nextDisabled = disabled || currentPage >= totalPages - 1
+
+  return (
+    <nav aria-label="Job pages" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px', margin: '16px 0' }}>
+      <button onClick={() => onPageChange(currentPage - 1)} disabled={prevDisabled} style={{ ...baseBtn, ...disabledStyle(prevDisabled) }}>
+        Prev
+      </button>
+      {pageWindow(currentPage, totalPages).map((p, i) =>
+        p === 'gap' ? (
+          <span key={`gap-${i}`} style={{ color: 'var(--text-soft)', fontSize: '12px', padding: '0 2px' }}>…</span>
+        ) : (
+          <button
+            key={p}
+            onClick={() => onPageChange(p)}
+            disabled={disabled || p === currentPage}
+            aria-current={p === currentPage ? 'page' : undefined}
+            style={p === currentPage ? activeBtn : { ...baseBtn, ...disabledStyle(!!disabled) }}
+          >
+            {p + 1}
+          </button>
+        )
+      )}
+      <button onClick={() => onPageChange(currentPage + 1)} disabled={nextDisabled} style={{ ...baseBtn, ...disabledStyle(nextDisabled) }}>
+        Next
+      </button>
+      <GoToPage currentPage={currentPage} totalPages={totalPages} disabled={disabled} onPageChange={onPageChange} buttonStyle={baseBtn} />
+    </nav>
   )
 }
