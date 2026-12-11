@@ -5,6 +5,7 @@ import { supabase } from '@/lib/db/supabase'
 import { Job } from '@/lib/types/jobs'
 import { useAuth } from '@/contexts/AuthContext'
 import LinkedInButton from '@/components/ui/LinkedInButton'
+import ApplyButton from '@/components/ui/ApplyButton'
 
 interface JobListProps {
   jobs: Job[]
@@ -476,6 +477,12 @@ function JobTableRow({ job, isLast, index, fieldCategoryMap, fieldSubCategoryMap
       {/* Actions */}
       <td style={{ ...cellStyle, width: '100px', textAlign: 'right', paddingRight: '12px' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+          {/* Apply */}
+          <ApplyButton href={job.job_href} />
+
+          {/* LinkedIn */}
+          <LinkedInButton companyName={job.company_name} />
+
           {/* Save */}
           <button
             aria-label={saved ? 'Unsave job' : 'Save job'}
@@ -495,32 +502,6 @@ function JobTableRow({ job, isLast, index, fieldCategoryMap, fieldSubCategoryMap
               <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/>
             </svg>
           </button>
-
-          {/* LinkedIn */}
-          <LinkedInButton companyName={job.company_name} />
-
-          {/* Apply */}
-          {job.job_href ? (
-            <a
-              href={job.job_href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Apply for job"
-              style={{
-                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                width: '28px', height: '28px', background: 'rgb(var(--palette-green-500-rgb) / 0.1)',
-                color: 'var(--text-brand)', borderRadius: '5px',
-                textDecoration: 'none', border: '1px solid rgb(var(--palette-green-500-rgb) / 0.2)',
-                transition: 'background 150ms', flexShrink: 0,
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = 'rgb(var(--palette-green-500-rgb) / 0.18)')}
-              onMouseLeave={(e) => (e.currentTarget.style.background = 'rgb(var(--palette-green-500-rgb) / 0.1)')}
-            >
-              <ExternalLinkIcon />
-            </a>
-          ) : (
-            <span style={{ color: 'var(--text-subtle)', fontSize: '12px' }}>—</span>
-          )}
         </div>
       </td>
     </tr>

@@ -34,6 +34,10 @@ export async function fetchJobs(filters: FilterOptions, fieldIds: number[], from
     .from('job_postings_ingest')
     .select('*', { count: 'exact' })
     .order('created_at', { ascending: false })
+    // Tiebreaker: batch-ingested jobs share created_at, so without a unique
+    // secondary key Postgres can return ties in a different order per request,
+    // causing jobs to repeat or vanish across pages.
+    .order('job_id', { ascending: false })
     .gte('created_at', jobsListingCutoff().toISOString())
     .neq('job_field_id', IRRELEVANT_FIELD_ID)
     .eq('is_initial_load', false)

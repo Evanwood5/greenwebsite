@@ -9,7 +9,7 @@ import { loadResource } from '@/lib/utils/dataCache'
 import { savedJobsResource } from '@/lib/services/dashboardData'
 import { fetchListedJobCities } from '@/lib/services/cities'
 import { JOBS_PER_PAGE, Job, FilterOptions, EMPTY_FILTERS } from '@/lib/types/jobs'
-import { StatCard, FilterPanel, ErrorBanner, LoadMoreButton } from './components'
+import { StatCard, FilterPanel, ErrorBanner, Pagination } from './components'
 
 function loadFiltersFromStorage(): FilterOptions {
   const empty = { ...EMPTY_FILTERS }
@@ -20,14 +20,33 @@ function loadFiltersFromStorage(): FilterOptions {
   } catch { return empty }
 }
 
+// The current page is remembered per filter set, so coming back to the Jobs tab
+// returns to the same page, while changing any filter starts again at page 1.
+// sessionStorage: survives tab switches and reloads, resets in a new session.
+const PAGE_STORAGE_KEY = 'jobPage'
+
+function loadSavedPage(filters: FilterOptions): number {
+  if (typeof window === 'undefined') return 0
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(PAGE_STORAGE_KEY) ?? 'null')
+    if (saved && saved.filters === JSON.stringify(filters) && Number.isInteger(saved.page) && saved.page > 0) return saved.page
+  } catch {}
+  return 0
+}
+
+function savePage(page: number, filters: FilterOptions) {
+  try {
+    sessionStorage.setItem(PAGE_STORAGE_KEY, JSON.stringify({ page, filters: JSON.stringify(filters) }))
+  } catch {}
+}
+
 export default function JobsPage() {
   const { user, loading: authLoading } = useAuth()
   const [savedJobIds, setSavedJobIds] = useState<Set<string>>(new Set())
   const [jobs, setJobs] = useState<Job[]>([])
   const [loading, setLoading] = useState(true)
-  const [loadingMore, setLoadingMore] = useState(false)
+  const [changingPage, setChangingPage] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [hasMore, setHasMore] = useState(true)
   const [currentPage, setCurrentPage] = useState(0)
   const [totalCount, setTotalCount] = useState(0)
   const [newThisMonthCount, setNewThisMonthCount] = useState(0)
@@ -45,6 +64,8 @@ export default function JobsPage() {
   const [fieldSubCategoryMap, setFieldSubCategoryMap] = useState<Record<number, string>>({})
   const requestRef = useRef(0)
   const fieldIdCacheRef = useRef(new Map<string, number[]>())
+  const topRef = useRef<HTMLDivElement>(null)
+  const scrollAfterRenderRef = useRef(false)
 
   useEffect(() => {
     fetchListedJobCities()
@@ -107,57 +128,72 @@ export default function JobsPage() {
       const monthStart = new Date(Date.now() - 30 * 86400000)
       const weekStart = new Date(Date.now() - 7 * 86400000)
 
-      const [jobsResult, monthResult, weekResult] = await Promise.all([
-        fetchJobs(filters, fieldIds, 0, JOBS_PER_PAGE - 1),
+      let page = loadSavedPage(filters)
+
+      const [firstResult, monthResult, weekResult] = await Promise.all([
+        fetchJobs(filters, fieldIds, page * JOBS_PER_PAGE, (page + 1) * JOBS_PER_PAGE - 1),
         countJobsSince(filters, fieldIds, monthStart),
         countJobsSince(filters, fieldIds, weekStart),
       ])
+
+      let jobsResult = firstResult
+      // The saved page may no longer exist if listings dropped off; fall back to the last page.
+      if (page > 0 && jobsResult.data.length === 0) {
+        page = Math.max(Math.ceil(jobsResult.count / JOBS_PER_PAGE) - 1, 0)
+        jobsResult = await fetchJobs(filters, fieldIds, page * JOBS_PER_PAGE, (page + 1) * JOBS_PER_PAGE - 1)
+      }
 
       if (requestId !== requestRef.current) return
 
       setJobs(jobsResult.data)
       setTotalCount(jobsResult.count)
-      setHasMore(jobsResult.hasMore)
-      setCurrentPage(0)
+      setCurrentPage(page)
+      savePage(page, filters)
       setNewThisMonthCount(monthResult)
       setNewThisWeekCount(weekResult)
     } catch (err: unknown) {
       if (requestId !== requestRef.current) return
       setError(err instanceof Error ? err.message : 'Failed to fetch jobs')
     } finally {
-      if (requestId === requestRef.current) setLoading(false)
+      if (requestId === requestRef.current) {
+        setLoading(false)
+        // A filter change can supersede an in-flight page change; clear its flag.
+        setChangingPage(false)
+      }
     }
   }, [filters, resolveFieldIdsCached])
 
-  const loadMore = useCallback(async () => {
-    if (!hasMore) return
+  const goToPage = useCallback(async (page: number) => {
     const requestId = ++requestRef.current
-    setLoadingMore(true)
+    // Keep the current rows on screen (dimmed) instead of the skeleton, so the
+    // page height doesn't collapse mid-scroll.
+    setChangingPage(true)
+    setError(null)
     try {
       const fieldIds = await resolveFieldIdsCached(filters.category, filters.subCategory)
-      const result = await fetchJobs(
-        filters,
-        fieldIds,
-        (currentPage + 1) * JOBS_PER_PAGE,
-        (currentPage + 2) * JOBS_PER_PAGE - 1,
-      )
+      const result = await fetchJobs(filters, fieldIds, page * JOBS_PER_PAGE, (page + 1) * JOBS_PER_PAGE - 1)
 
       if (requestId !== requestRef.current) return
 
-      setJobs(prev => {
-        const existing = new Set(prev.map(j => j.job_id))
-        return [...prev, ...result.data.filter(j => !existing.has(j.job_id))]
-      })
+      scrollAfterRenderRef.current = true
+      setJobs(result.data)
       setTotalCount(result.count)
-      setHasMore(result.hasMore)
-      setCurrentPage(currentPage + 1)
+      setCurrentPage(page)
+      savePage(page, filters)
     } catch (err: unknown) {
       if (requestId !== requestRef.current) return
       setError(err instanceof Error ? err.message : 'Failed to fetch jobs')
     } finally {
-      if (requestId === requestRef.current) setLoadingMore(false)
+      if (requestId === requestRef.current) setChangingPage(false)
     }
-  }, [filters, resolveFieldIdsCached, hasMore, currentPage])
+  }, [filters, resolveFieldIdsCached])
+
+  // Scroll only once the new page has rendered and the layout is final.
+  useEffect(() => {
+    if (!scrollAfterRenderRef.current) return
+    scrollAfterRenderRef.current = false
+    topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [jobs])
 
   useEffect(() => { refreshAll() }, [refreshAll])
 
@@ -184,6 +220,8 @@ export default function JobsPage() {
     setSearchInput('')
     localStorage.setItem('jobFilters', JSON.stringify(EMPTY_FILTERS))
   }
+
+  const totalPages = Math.ceil(totalCount / JOBS_PER_PAGE)
 
   const statCards = [
     { label: 'Past 30 Days', value: loading ? '...' : newThisMonthCount.toLocaleString() },
@@ -215,6 +253,10 @@ export default function JobsPage() {
 
           {error && <ErrorBanner message={error} onRetry={refreshAll} />}
 
+          {/* Scroll anchor: after a page change, scroll here so the first job is in view. */}
+          <div ref={topRef} style={{ scrollMarginTop: '16px' }} />
+
+          <div style={{ opacity: changingPage ? 0.5 : 1, transition: 'opacity 120ms', pointerEvents: changingPage ? 'none' : undefined }}>
           <JobList
             jobs={jobs}
             loading={loading}
@@ -223,14 +265,9 @@ export default function JobsPage() {
             savedJobIds={[...savedJobIds]}
             onSaveToggle={handleSaveToggle}
           />
+          </div>
 
-          {hasMore && jobs.length > 0 && !loading && (
-            <LoadMoreButton
-              totalRemaining={totalCount - jobs.length}
-              loading={loadingMore}
-              onLoadMore={loadMore}
-            />
-          )}
+          <Pagination currentPage={currentPage} totalPages={totalPages} disabled={loading || changingPage} onPageChange={goToPage} />
         </div>
 
         {/* Right filter panel */}

@@ -31,12 +31,18 @@ const FIELD_STORAGE_KEY = 'analyticsField'
 const FIELDS: readonly Field[] = ['tech', 'engineering', 'business', 'health', 'science']
 const isField = (v: string | null): v is Field => v !== null && (FIELDS as readonly string[]).includes(v)
 
+// Soft cache for city + timeframe: kept while the user moves between tabs (and on
+// refresh), but sessionStorage is per browser tab, so a fresh visit starts on the defaults.
+const FILTERS_STORAGE_KEY = 'analyticsFilters'
+const DEFAULT_TIMEFRAME = '1month'
+const isTimeframe = (v: unknown): v is string => typeof v === 'string' && TIMEFRAMES.some((t) => t.value === v)
+
 export default function DashboardPage() {
   const [field, setField] = useState<Field>('tech')
-  // False until the saved field is read, so we don't fetch Tech and then refetch.
+  // False until the saved field/city/timeframe are read, so we don't fetch the defaults and then refetch.
   const [fieldRestored, setFieldRestored] = useState(false)
   const [location, setLocation] = useState('')
-  const [timeframe, setTimeframe] = useState('1year')
+  const [timeframe, setTimeframe] = useState(DEFAULT_TIMEFRAME)
   const [data, setData] = useState<AnalyticsData | null>(null)
   const [loading, setLoading] = useState(true)
   const [cities, setCities] = useState<CityOption[]>([{ value: '', label: 'All Cities' }])
@@ -51,6 +57,13 @@ export default function DashboardPage() {
       const saved = localStorage.getItem(FIELD_STORAGE_KEY)
       if (isField(saved)) setField(saved)
     } catch { /* storage unavailable: keep default */ }
+    try {
+      const savedFilters = JSON.parse(sessionStorage.getItem(FILTERS_STORAGE_KEY) ?? 'null')
+      if (savedFilters) {
+        if (typeof savedFilters.location === 'string') setLocation(savedFilters.location)
+        if (isTimeframe(savedFilters.timeframe)) setTimeframe(savedFilters.timeframe)
+      }
+    } catch { /* storage unavailable or corrupt: keep defaults */ }
     setFieldRestored(true)
   }, [])
 
@@ -58,6 +71,11 @@ export default function DashboardPage() {
     if (!fieldRestored) return
     try { localStorage.setItem(FIELD_STORAGE_KEY, field) } catch { /* ignore */ }
   }, [field, fieldRestored])
+
+  useEffect(() => {
+    if (!fieldRestored) return
+    try { sessionStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify({ location, timeframe })) } catch { /* ignore */ }
+  }, [location, timeframe, fieldRestored])
 
   useEffect(() => {
     if (!fieldRestored) return
