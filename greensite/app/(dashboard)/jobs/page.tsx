@@ -6,10 +6,10 @@ import JobList from '@/components/jobs/JobList'
 import { getFieldMaps, resolveFieldIds, fetchJobs, countJobsSince } from '@/lib/services/jobs'
 import { getSavedJobIds, toggleJobSaved } from '@/lib/services/savedJobs'
 import { loadResource } from '@/lib/utils/dataCache'
-import { savedJobsResource } from '@/lib/services/dashboardData'
+import { savedJobsResource, companyOptionsResource } from '@/lib/services/dashboardData'
 import { fetchListedJobCities } from '@/lib/services/cities'
 import { JOBS_PER_PAGE, Job, FilterOptions, EMPTY_FILTERS } from '@/lib/types/jobs'
-import { StatCard, FilterPanel, ErrorBanner, Pagination } from './components'
+import { FilterBar, ErrorBanner, Pagination } from './components'
 
 function loadFiltersFromStorage(): FilterOptions {
   const empty = { ...EMPTY_FILTERS }
@@ -51,6 +51,8 @@ export default function JobsPage() {
   const [totalCount, setTotalCount] = useState(0)
   const [newThisMonthCount, setNewThisMonthCount] = useState(0)
   const [newThisWeekCount, setNewThisWeekCount] = useState(0)
+  const [newTodayCount, setNewTodayCount] = useState(0)
+  const [companyCount, setCompanyCount] = useState<number | null>(null)
   const [michiganCities, setMichiganCities] = useState<string[]>([])
   const [filters, setFilters] = useState<FilterOptions>(loadFiltersFromStorage)
   const [searchInput, setSearchInput] = useState(() => {
@@ -71,6 +73,12 @@ export default function JobsPage() {
     fetchListedJobCities()
       .then(setMichiganCities)
       .catch(err => console.error('Failed to load cities:', err))
+  }, [])
+
+  useEffect(() => {
+    loadResource(companyOptionsResource)
+      .then(names => setCompanyCount(names.length))
+      .catch(err => console.error('Failed to load company count:', err))
   }, [])
 
   useEffect(() => {
@@ -127,13 +135,15 @@ export default function JobsPage() {
       const fieldIds = await resolveFieldIdsCached(filters.category, filters.subCategory)
       const monthStart = new Date(Date.now() - 30 * 86400000)
       const weekStart = new Date(Date.now() - 7 * 86400000)
+      const dayStart = new Date(Date.now() - 86400000)
 
       let page = loadSavedPage(filters)
 
-      const [firstResult, monthResult, weekResult] = await Promise.all([
+      const [firstResult, monthResult, weekResult, dayResult] = await Promise.all([
         fetchJobs(filters, fieldIds, page * JOBS_PER_PAGE, (page + 1) * JOBS_PER_PAGE - 1),
         countJobsSince(filters, fieldIds, monthStart),
         countJobsSince(filters, fieldIds, weekStart),
+        countJobsSince(filters, fieldIds, dayStart),
       ])
 
       let jobsResult = firstResult
@@ -151,6 +161,7 @@ export default function JobsPage() {
       savePage(page, filters)
       setNewThisMonthCount(monthResult)
       setNewThisWeekCount(weekResult)
+      setNewTodayCount(dayResult)
     } catch (err: unknown) {
       if (requestId !== requestRef.current) return
       setError(err instanceof Error ? err.message : 'Failed to fetch jobs')
@@ -223,11 +234,10 @@ export default function JobsPage() {
 
   const totalPages = Math.ceil(totalCount / JOBS_PER_PAGE)
 
-  const statCards = [
-    { label: 'Past 30 Days', value: loading ? '...' : newThisMonthCount.toLocaleString() },
-    { label: 'Past 7 Days',  value: loading ? '...' : newThisWeekCount.toLocaleString() },
-    { label: 'Saved Jobs',   value: savedJobIds.size.toString() },
-    { label: 'Tracking',     value: '0' },
+  const stats = [
+    { label: 'past 24 hours', value: loading ? '...' : newTodayCount.toLocaleString() },
+    { label: 'past 7 days',   value: loading ? '...' : newThisWeekCount.toLocaleString() },
+    { label: 'past 30 days',  value: loading ? '...' : newThisMonthCount.toLocaleString() },
   ]
 
   if (authLoading) {
@@ -241,37 +251,20 @@ export default function JobsPage() {
   }
 
   return (
-    <>
-      <div style={{ display: 'flex', gap: '20px', maxWidth: '1300px', margin: '0 auto', alignItems: 'flex-start' }}>
+    <div style={{ maxWidth: '1300px', margin: '0 auto' }}>
+      {/* Scroll anchor: after a page change, scroll back to the top of the list. */}
+      <div ref={topRef} style={{ scrollMarginTop: '20px' }} />
 
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', marginBottom: '14px' }}>
-            {statCards.map((card) => (
-              <StatCard key={card.label} label={card.label} value={card.value} />
-            ))}
-          </div>
-
-          {error && <ErrorBanner message={error} onRetry={refreshAll} />}
-
-          {/* Scroll anchor: after a page change, scroll here so the first job is in view. */}
-          <div ref={topRef} style={{ scrollMarginTop: '16px' }} />
-
-          <div style={{ opacity: changingPage ? 0.5 : 1, transition: 'opacity 120ms', pointerEvents: changingPage ? 'none' : undefined }}>
-          <JobList
-            jobs={jobs}
-            loading={loading}
-            fieldCategoryMap={fieldCategoryMap}
-            fieldSubCategoryMap={fieldSubCategoryMap}
-            savedJobIds={[...savedJobIds]}
-            onSaveToggle={handleSaveToggle}
-          />
-          </div>
-
-          <Pagination currentPage={currentPage} totalPages={totalPages} disabled={loading || changingPage} onPageChange={goToPage} />
-        </div>
-
-        {/* Right filter panel */}
-        <FilterPanel
+      {/* Sticky so the filters follow the user down the page. Sticky `top` is
+          measured from inside <main>'s 20px padding, so -28px = -20px to reach
+          the header edge, then 8px more so the backing strip tucks under it and
+          the card rides 12px below the header. The panel-colored backing (its
+          20px top padding) hides jobs scrolling beneath the bar. At the top of
+          the page the bar sits in its normal spot and doesn't overlap the list. */}
+      <div style={{ position: 'sticky', top: '-28px', zIndex: 20, margin: '-20px 0 0', padding: '20px 0 12px', background: 'var(--surface-panel)' }}>
+        <FilterBar
+          stats={stats}
+          companyCount={companyCount}
           filters={filters}
           searchInput={searchInput}
           onSearchInputChange={setSearchInput}
@@ -279,8 +272,22 @@ export default function JobsPage() {
           onClear={handleClearFilters}
           michiganCities={michiganCities}
         />
-
       </div>
-    </>
+
+      {error && <ErrorBanner message={error} onRetry={refreshAll} />}
+
+      <div style={{ opacity: changingPage ? 0.5 : 1, transition: 'opacity 120ms', pointerEvents: changingPage ? 'none' : undefined }}>
+        <JobList
+          jobs={jobs}
+          loading={loading}
+          fieldCategoryMap={fieldCategoryMap}
+          fieldSubCategoryMap={fieldSubCategoryMap}
+          savedJobIds={[...savedJobIds]}
+          onSaveToggle={handleSaveToggle}
+        />
+      </div>
+
+      <Pagination currentPage={currentPage} totalPages={totalPages} disabled={loading || changingPage} onPageChange={goToPage} />
+    </div>
   )
 }

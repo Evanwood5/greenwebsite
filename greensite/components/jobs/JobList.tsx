@@ -248,9 +248,9 @@ export function DarkJobCard({
             href={job.job_href}
             target="_blank"
             rel="noopener noreferrer"
-            style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', padding: '7px 10px', background: 'var(--palette-green-550)', color: 'var(--accent-contrast)', border: '1px solid rgb(var(--palette-green-500-rgb) / 0.6)', borderRadius: '6px', fontWeight: 500, fontSize: '12px', textDecoration: 'none', transition: 'background 150ms' }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--palette-green-525)')}
-            onMouseLeave={(e) => (e.currentTarget.style.background = 'var(--palette-green-550)')}
+            style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', padding: '7px 10px', background: 'var(--palette-green-525)', color: 'var(--accent-contrast)', border: '1px solid rgb(var(--palette-green-500-rgb) / 0.6)', borderRadius: '6px', fontWeight: 500, fontSize: '12px', textDecoration: 'none', transition: 'background 150ms' }}
+            onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--palette-green-550)')}
+            onMouseLeave={(e) => (e.currentTarget.style.background = 'var(--palette-green-525)')}
           >
             <ExternalLinkIcon /> Apply
           </a>

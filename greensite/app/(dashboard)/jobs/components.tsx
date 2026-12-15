@@ -4,17 +4,11 @@ import { useState, useEffect, useRef } from 'react'
 import { FilterOptions } from '@/lib/types/jobs'
 import { fetchSubfields } from '@/lib/services/fields'
 
-function FilterIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
-    </svg>
-  )
-}
-
 interface DropdownOption { label: string; value: string; icon?: React.ReactNode; iconColor?: string }
 
-function DropdownSelect({ value, onChange, options, disabled }: { value: string; onChange: (v: string) => void; options: DropdownOption[]; disabled?: boolean }) {
+// When nothing is picked the button shows `placeholder` (e.g. "Category"); the
+// menu's first option (e.g. "All Categories") clears the choice.
+function DropdownSelect({ value, onChange, options, disabled, placeholder, ariaLabel }: { value: string; onChange: (v: string) => void; options: DropdownOption[]; disabled?: boolean; placeholder?: string; ariaLabel?: string }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const selected = options.find(o => o.value === value) ?? options[0]
@@ -31,13 +25,18 @@ function DropdownSelect({ value, onChange, options, disabled }: { value: string;
   return (
     <div ref={ref} style={{ position: 'relative', width: '100%', opacity: disabled ? 0.45 : 1 }}>
       <button
-        onClick={() => { if (!disabled) setOpen(o => !o) }}
+        type="button"
+        aria-label={ariaLabel}
+        aria-expanded={open}
+        disabled={disabled}
+        onClick={() => setOpen(o => !o)}
         style={{
           width: '100%',
+          height: '34px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: '7px 10px',
+          padding: '0 10px',
           borderRadius: '4px',
           border: hasValue
             ? '1px solid rgb(var(--ink-rgb) / 0.18)'
@@ -46,7 +45,7 @@ function DropdownSelect({ value, onChange, options, disabled }: { value: string;
             ? 'rgb(var(--ink-rgb) / 0.07)'
             : open ? 'rgb(var(--ink-rgb) / 0.06)' : 'rgb(var(--ink-rgb) / 0.03)',
           color: hasValue ? 'var(--text-secondary)' : open ? 'var(--text-secondary)' : 'var(--text-soft)',
-          fontSize: '12px',
+          fontSize: '13px',
           cursor: disabled ? 'not-allowed' : 'pointer',
           textAlign: 'left',
           transition: 'border-color 150ms, background 150ms, color 150ms',
@@ -59,7 +58,7 @@ function DropdownSelect({ value, onChange, options, disabled }: { value: string;
               {selected.icon}
             </span>
           )}
-          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{selected.label}</span>
+          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{hasValue || !placeholder ? selected.label : placeholder}</span>
         </span>
         <svg
           width="11" height="11" viewBox="0 0 24 24" fill="none"
@@ -75,14 +74,16 @@ function DropdownSelect({ value, onChange, options, disabled }: { value: string;
           position: 'absolute',
           top: 'calc(100% + 4px)',
           left: 0,
-          right: 0,
+          minWidth: '100%',
+          width: 'max-content',
+          maxWidth: '260px',
           background: 'var(--surface-panel)',
           border: '1px solid rgb(var(--ink-rgb) / 0.12)',
           borderRadius: '4px',
           boxShadow: '0 8px 24px rgb(var(--shadow-rgb) / 0.5)',
           zIndex: 100,
           overflow: 'hidden',
-          maxHeight: '200px',
+          maxHeight: '260px',
           overflowY: 'auto',
         }}>
           {options.map(opt => {
@@ -90,6 +91,7 @@ function DropdownSelect({ value, onChange, options, disabled }: { value: string;
             return (
               <button
                 key={opt.value}
+                type="button"
                 onClick={() => { onChange(opt.value); setOpen(false) }}
                 style={{
                   width: '100%',
@@ -123,26 +125,40 @@ function DropdownSelect({ value, onChange, options, disabled }: { value: string;
   )
 }
 
-export function StatCard({ label, value }: { label: string; value: string }) {
-  return (
-    <div style={{ backgroundColor: 'rgb(var(--ink-rgb) / 0.03)', backgroundClip: 'padding-box', borderRadius: '4px', padding: '12px 14px', border: '1px solid var(--border-strong)' }}>
-      <p style={{ color: 'var(--text-soft)', fontSize: '9px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '6px' }}>{label}</p>
-      <p style={{ color: 'var(--text-secondary)', fontSize: '22px', fontWeight: 700, letterSpacing: '-0.02em' }}>{value}</p>
-    </div>
-  )
-}
+const CATEGORY_OPTIONS: DropdownOption[] = [
+  { label: 'All Categories', value: '' },
+  {
+    label: 'Tech', value: 'Tech', iconColor: 'var(--text-info)',
+    icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>,
+  },
+  {
+    label: 'Engineering', value: 'Engineering', iconColor: 'var(--palette-orange-500)',
+    icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>,
+  },
+  {
+    label: 'Health', value: 'Health', iconColor: 'var(--palette-rose-500)',
+    icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>,
+  },
+  {
+    label: 'Business', value: 'Business', iconColor: 'var(--text-violet)',
+    icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>,
+  },
+  {
+    label: 'Science', value: 'Science', iconColor: 'var(--palette-teal-500)',
+    icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 2h6M10 2v4l-4 7a4 4 0 004 4h4a4 4 0 004-4l-4-7V2"/></svg>,
+  },
+]
 
-const sectionLabelStyle: React.CSSProperties = {
-  color: 'var(--text-soft)',
-  fontSize: '9px',
-  fontWeight: 700,
-  letterSpacing: '0.1em',
-  textTransform: 'uppercase',
-  marginBottom: '4px',
-  marginTop: '12px',
-}
+// Each control grows to share the row; the row wraps on narrow screens.
+const controlCell: React.CSSProperties = { flex: '1 1 110px', minWidth: 0 }
 
-export function FilterPanel({
+export interface JobStat { label: string; value: string }
+
+// Stats line + every filter in one bar across the top of the job list. It sits
+// in a sticky wrapper so it follows the user down the page.
+export function FilterBar({
+  stats,
+  companyCount,
   filters,
   searchInput,
   onSearchInputChange,
@@ -150,6 +166,8 @@ export function FilterPanel({
   onClear,
   michiganCities,
 }: {
+  stats: JobStat[]
+  companyCount: number | null
   filters: FilterOptions
   searchInput: string
   onSearchInputChange: (v: string) => void
@@ -159,57 +177,87 @@ export function FilterPanel({
 }) {
   const activeFilterCount = [filters.category, filters.subCategory, filters.level, filters.jobType, filters.isRemote, filters.location, filters.searchTerm].filter(Boolean).length
 
-  const [subfields, setSubfields] = useState<string[]>([])
+  // Sub-categories are stored with the category they belong to, so a stale list
+  // is never shown after the category changes.
+  const [loadedSubfields, setLoadedSubfields] = useState<{ category: string; list: string[] }>({ category: '', list: [] })
   useEffect(() => {
-    if (!filters.category) { setSubfields([]); return }
-    fetchSubfields(filters.category).then(setSubfields).catch(() => setSubfields([]))
+    const category = filters.category
+    if (!category) return
+    let cancelled = false
+    fetchSubfields(category)
+      .then(list => { if (!cancelled) setLoadedSubfields({ category, list }) })
+      .catch(() => { if (!cancelled) setLoadedSubfields({ category, list: [] }) })
+    return () => { cancelled = true }
   }, [filters.category])
+  const subfields = filters.category && loadedSubfields.category === filters.category ? loadedSubfields.list : []
 
   return (
-    <div style={{ width: '180px', flexShrink: 0, position: 'sticky', top: '0' }}>
-      <div style={{ backgroundColor: 'var(--surface-panel)', backgroundClip: 'padding-box', borderRadius: '4px', border: '1px solid var(--border-strong)', padding: '14px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)', fontSize: '12px', fontWeight: 600 }}>
-            <FilterIcon />
-            Filters
-          </span>
+    <div style={{
+      backgroundColor: 'var(--surface-raised)',
+      backgroundClip: 'padding-box',
+      borderRadius: '4px',
+      border: '1px solid var(--border-strong)',
+      padding: '12px 14px',
+      boxShadow: '0 6px 16px -10px rgb(var(--shadow-rgb) / 0.5)',
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px 18px', marginBottom: '10px', fontSize: '13px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 18px' }}>
+          {stats.map(s => (
+            <span key={s.label} style={{ color: 'var(--text-soft)', whiteSpace: 'nowrap' }}>
+              <span style={{ color: 'var(--text-strong)', fontWeight: 700 }}>{s.value}</span> {s.label}
+            </span>
+          ))}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           {activeFilterCount > 0 && (
             <button
+              type="button"
               onClick={onClear}
-              style={{ background: 'none', border: 'none', color: 'var(--text-soft)', fontSize: '11px', cursor: 'pointer', padding: '0' }}
+              style={{ background: 'none', border: 'none', color: 'var(--text-soft)', fontSize: '12px', cursor: 'pointer', padding: 0, textDecoration: 'underline', textUnderlineOffset: '2px' }}
             >
-              Clear all
+              Clear filters ({activeFilterCount})
             </button>
           )}
+          {companyCount !== null && (
+            <span style={{ color: 'var(--text-soft)', whiteSpace: 'nowrap' }}>
+              Greenify monitors <span style={{ color: 'var(--text-brand)', fontWeight: 700 }}>{companyCount}</span> {companyCount === 1 ? 'company' : 'companies'}
+            </span>
+          )}
         </div>
+      </div>
 
-        <div style={{ position: 'relative', margin: '10px 0 14px' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+        <div style={{ position: 'relative', flex: '1.6 1 180px', minWidth: 0 }}>
           <svg
-            width="12" height="12" viewBox="0 0 24 24" fill="none"
+            width="13" height="13" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-            style={{ position: 'absolute', left: '9px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-soft)', pointerEvents: 'none' }}
+            style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-soft)', pointerEvents: 'none' }}
           >
             <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
           <input
             type="text"
-            placeholder="Title or company..."
+            placeholder="Title or company"
+            aria-label="Search by title or company"
             value={searchInput}
             onChange={(e) => onSearchInputChange(e.target.value)}
             style={{
               width: '100%',
-              padding: '8px 28px 8px 28px',
+              height: '34px',
+              padding: '0 28px 0 30px',
               borderRadius: '4px',
               border: '1px solid var(--border-strong)',
-              background: 'var(--surface-panel)',
+              background: 'rgb(var(--ink-rgb) / 0.03)',
               color: 'var(--text-secondary)',
-              fontSize: '12px',
+              fontSize: '13px',
               outline: 'none',
               boxSizing: 'border-box',
             }}
           />
           {searchInput && (
             <button
+              type="button"
+              aria-label="Clear search"
               onClick={() => onSearchInputChange('')}
               style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--text-soft)', cursor: 'pointer', padding: '0', lineHeight: 1, fontSize: '14px' }}
             >
@@ -217,91 +265,86 @@ export function FilterPanel({
             </button>
           )}
         </div>
-        <div style={{ height: '1px', background: 'rgb(var(--ink-rgb) / 0.06)', marginBottom: '4px' }} />
 
-        <p style={sectionLabelStyle}>Category</p>
-        <DropdownSelect
-          value={filters.category}
-          onChange={(v) => onFilterChange('category', v)}
-          options={[
-            { label: 'All Categories', value: '' },
-            {
-              label: 'Tech', value: 'Tech', iconColor: 'var(--text-info)',
-              icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>,
-            },
-            {
-              label: 'Engineering', value: 'Engineering', iconColor: 'var(--palette-orange-500)',
-              icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>,
-            },
-            {
-              label: 'Health', value: 'Health', iconColor: 'var(--palette-rose-500)',
-              icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>,
-            },
-            {
-              label: 'Business', value: 'Business', iconColor: 'var(--text-violet)',
-              icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>,
-            },
-            {
-              label: 'Science', value: 'Science', iconColor: 'var(--palette-teal-500)',
-              icon: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 2h6M10 2v4l-4 7a4 4 0 004 4h4a4 4 0 004-4l-4-7V2"/></svg>,
-            },
-          ]}
-        />
+        <div style={controlCell}>
+          <DropdownSelect
+            placeholder="Category"
+            ariaLabel="Category"
+            value={filters.category}
+            onChange={(v) => onFilterChange('category', v)}
+            options={CATEGORY_OPTIONS}
+          />
+        </div>
 
-        <p style={{ ...sectionLabelStyle, color: filters.category ? 'var(--text-tertiary)' : 'var(--text-subtle)' }}>Sub-category</p>
-        <DropdownSelect
-          value={filters.subCategory}
-          onChange={(v) => onFilterChange('subCategory', v)}
-          disabled={!filters.category}
-          options={[
-            { label: filters.category ? 'All Sub-categories' : 'Select a category first', value: '' },
-            ...subfields.map(s => ({ label: s, value: s })),
-          ]}
-        />
+        <div style={controlCell}>
+          <DropdownSelect
+            placeholder="Sub-category"
+            ariaLabel="Sub-category"
+            value={filters.subCategory}
+            onChange={(v) => onFilterChange('subCategory', v)}
+            disabled={!filters.category}
+            options={[
+              { label: 'All Sub-categories', value: '' },
+              ...subfields.map(s => ({ label: s, value: s })),
+            ]}
+          />
+        </div>
 
-        <p style={sectionLabelStyle}>Level</p>
-        <DropdownSelect
-          value={filters.level}
-          onChange={(v) => onFilterChange('level', v)}
-          options={[
-            { label: 'All Levels', value: '' },
-            { label: 'Moderate', value: 'moderate' },
-            { label: 'Advanced', value: 'advanced' },
-          ]}
-        />
+        <div style={controlCell}>
+          <DropdownSelect
+            placeholder="Level"
+            ariaLabel="Level"
+            value={filters.level}
+            onChange={(v) => onFilterChange('level', v)}
+            options={[
+              { label: 'All Levels', value: '' },
+              { label: 'Moderate', value: 'moderate' },
+              { label: 'Advanced', value: 'advanced' },
+            ]}
+          />
+        </div>
 
-        <p style={sectionLabelStyle}>Job Type</p>
-        <DropdownSelect
-          value={filters.jobType}
-          onChange={(v) => onFilterChange('jobType', v)}
-          options={[
-            { label: 'All Types', value: '' },
-            { label: 'Full Time', value: 'Full Time' },
-            { label: 'Part Time', value: 'Part Time' },
-            { label: 'Internship', value: 'Internship' },
-          ]}
-        />
+        <div style={controlCell}>
+          <DropdownSelect
+            placeholder="Job type"
+            ariaLabel="Job type"
+            value={filters.jobType}
+            onChange={(v) => onFilterChange('jobType', v)}
+            options={[
+              { label: 'All Types', value: '' },
+              { label: 'Full Time', value: 'Full Time' },
+              { label: 'Part Time', value: 'Part Time' },
+              { label: 'Internship', value: 'Internship' },
+            ]}
+          />
+        </div>
 
-        <p style={sectionLabelStyle}>City</p>
-        <DropdownSelect
-          value={filters.location}
-          onChange={(v) => onFilterChange("location", v)}
-          options={[
-            { label: 'All Cities', value: '' },
-            ...michiganCities.map(c => ({ label: c, value: c }))
-          ]}
-        />
+        <div style={controlCell}>
+          <DropdownSelect
+            placeholder="City"
+            ariaLabel="City"
+            value={filters.location}
+            onChange={(v) => onFilterChange('location', v)}
+            options={[
+              { label: 'All Cities', value: '' },
+              ...michiganCities.map(c => ({ label: c, value: c })),
+            ]}
+          />
+        </div>
 
-        <p style={sectionLabelStyle}>Remote</p>
-        <DropdownSelect
-          value={filters.isRemote}
-          onChange={(v) => onFilterChange('isRemote', v)}
-          options={[
-            { label: 'All', value: '' },
-            { label: 'Remote Only', value: 'remote' },
-            { label: 'On-site Only', value: 'onsite' },
-          ]}
-        />
+        <div style={controlCell}>
+          <DropdownSelect
+            placeholder="Remote"
+            ariaLabel="Remote"
+            value={filters.isRemote}
+            onChange={(v) => onFilterChange('isRemote', v)}
+            options={[
+              { label: 'All', value: '' },
+              { label: 'Remote Only', value: 'remote' },
+              { label: 'On-site Only', value: 'onsite' },
+            ]}
+          />
+        </div>
       </div>
     </div>
   )

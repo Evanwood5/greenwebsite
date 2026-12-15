@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
-import { CompanyRow, CurrentUpdate, FutureGoal, GoalStatus } from '@/lib/types/updates'
-import { companyInitials, formatUpdateDate } from '@/lib/utils/updates'
+import Image from 'next/image'
+import { CurrentUpdate, FutureGoal, GoalStatus } from '@/lib/types/updates'
+import { DISCORD_URL, formatUpdateDate } from '@/lib/utils/updates'
 
 const cardStyle: React.CSSProperties = {
   backgroundColor: 'var(--surface-raised)',
@@ -33,7 +33,9 @@ const cardTitleStyle: React.CSSProperties = {
 
 const cardMetaStyle: React.CSSProperties = { fontSize: 11, color: 'var(--text-soft)', whiteSpace: 'nowrap' }
 
-const rowDivider = '1px solid rgb(var(--ink-rgb) / 0.05)'
+const rowDivider = '1px solid var(--border-strong)'
+
+const sectionGap = 16
 
 function Dot({ color }: { color: string }) {
   return <span style={{ width: 7, height: 7, borderRadius: '50%', background: color, flexShrink: 0 }} />
@@ -44,154 +46,47 @@ export function UpdatesHeader() {
     <div style={{ marginBottom: 20 }}>
       <h1 style={{ fontSize: 20, fontWeight: 600, color: 'var(--text-strong)', marginBottom: 4 }}>Updates</h1>
       <p style={{ fontSize: 13, color: 'var(--text-soft)' }}>
-        Companies Greenify pulls jobs from, and what&apos;s new in the app
+        What&apos;s new in Greenify and what&apos;s coming next
       </p>
     </div>
   )
 }
 
-export function TrackedCompaniesCard({
-  companies,
-  loading,
-  error,
-}: {
-  companies: CompanyRow[]
-  loading: boolean
-  error: boolean
-}) {
-  const [query, setQuery] = useState('')
-  // Names are stored display-ready ("RTX", "Rolls-Royce"), so show them as-is.
-  const named = companies.map(c => ({ key: c.company_name, name: c.company_name.trim() }))
-  const q = query.trim().toLowerCase()
-  const visible = q ? named.filter(c => c.name.toLowerCase().includes(q)) : named
-
+function EmptyRow({ text }: { text: string }) {
   return (
-    <div style={cardStyle}>
-      <div style={cardHeaderStyle}>
-        <div style={cardTitleStyle}>Companies Greenify tracks</div>
-        {!loading && !error && (
-          <div style={cardMetaStyle}>
-            {companies.length} {companies.length === 1 ? 'company' : 'companies'}
-          </div>
-        )}
-      </div>
-
-      {!loading && !error && companies.length > 0 && (
-        <div style={{ padding: '12px 16px 4px' }}>
-          <input
-            type="text"
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-            placeholder="Search companies..."
-            aria-label="Search tracked companies"
-            style={{
-              width: '100%',
-              padding: '7px 10px',
-              fontSize: 12,
-              borderRadius: 4,
-              border: '1px solid var(--border-strong)',
-              backgroundColor: 'rgb(var(--ink-rgb) / 0.03)',
-              backgroundClip: 'padding-box',
-              color: 'var(--text-strong)',
-              outline: 'none',
-            }}
-          />
-        </div>
-      )}
-
-      <div style={{ padding: '4px 16px 8px' }}>
-        {loading ? (
-          <EmptyRow text="Loading..." />
-        ) : error ? (
-          <EmptyRow text="Couldn't load companies" danger />
-        ) : companies.length === 0 ? (
-          <EmptyRow text="No companies yet" />
-        ) : visible.length === 0 ? (
-          <EmptyRow text={`No tracked company matches "${query.trim()}"`} />
-        ) : (
-          visible.map((company, i) => (
-            <div
-              key={company.key}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 12,
-                padding: '9px 0',
-                borderBottom: i < visible.length - 1 ? rowDivider : 'none',
-              }}
-            >
-              <div
-                style={{
-                  width: 30,
-                  height: 30,
-                  borderRadius: 4,
-                  background: 'rgb(var(--ink-rgb) / 0.07)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: 10,
-                  fontWeight: 700,
-                  color: 'var(--text-strong)',
-                  flexShrink: 0,
-                }}
-              >
-                {companyInitials(company.name)}
-              </div>
-              <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-strong)' }}>{company.name}</div>
-            </div>
-          ))
-        )}
-      </div>
-    </div>
-  )
-}
-
-function EmptyRow({ text, danger }: { text: string; danger?: boolean }) {
-  return (
-    <div style={{ padding: '24px 0', textAlign: 'center', fontSize: 12, color: danger ? 'var(--text-danger)' : 'var(--text-soft)' }}>
+    <div style={{ padding: '24px 0', textAlign: 'center', fontSize: 12, color: 'var(--text-soft)' }}>
       {text}
     </div>
   )
 }
 
-function ItemRow({ title, description, right, last }: { title: string; description: string; right: React.ReactNode; last: boolean }) {
+// "Just shipped": a label row, then one small card per update, side by side.
+export function JustShipped({ updates }: { updates: CurrentUpdate[] }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, padding: '12px 0', borderBottom: last ? 'none' : rowDivider }}>
-      <div style={{ minWidth: 0 }}>
-        <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-strong)', marginBottom: 3 }}>{title}</div>
-        {description && <div style={{ fontSize: 12, color: 'var(--text-soft)', lineHeight: 1.45 }}>{description}</div>}
-      </div>
-      <div style={{ flexShrink: 0 }}>{right}</div>
-    </div>
-  )
-}
-
-export function CurrentUpdatesCard({ updates }: { updates: CurrentUpdate[] }) {
-  return (
-    <div style={cardStyle}>
-      <div style={cardHeaderStyle}>
-        <div style={cardTitleStyle}>
+    <section style={{ marginBottom: sectionGap }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 10 }}>
+        <h2 style={cardTitleStyle}>
           <Dot color="var(--text-success)" />
-          Current updates
-        </div>
-        <div style={cardMetaStyle}>Just shipped</div>
-      </div>
-      <div style={{ padding: '0 16px' }}>
-        {updates.length === 0 ? (
-          <EmptyRow text="Nothing shipped yet" />
-        ) : (
-          updates.map((u, i) => (
-            <ItemRow
-              key={`${u.title}-${i}`}
-              title={u.title}
-              description={u.description}
-              last={i === updates.length - 1}
-              right={<span style={cardMetaStyle}>{formatUpdateDate(u.date)}</span>}
-            />
-          ))
+          Just shipped
+        </h2>
+        {updates.length > 0 && (
+          <span style={cardMetaStyle}>{updates.length} {updates.length === 1 ? 'update' : 'updates'}</span>
         )}
       </div>
-    </div>
+      {updates.length === 0 ? (
+        <div style={cardStyle}><EmptyRow text="Nothing shipped yet" /></div>
+      ) : (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12 }}>
+          {updates.map((u, i) => (
+            <div key={`${u.title}-${i}`} style={{ ...cardStyle, padding: '14px 16px' }}>
+              {u.date && <div style={{ ...cardMetaStyle, marginBottom: 6 }}>{formatUpdateDate(u.date)}</div>}
+              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-strong)', marginBottom: 3 }}>{u.title}</div>
+              {u.description && <div style={{ fontSize: 12, color: 'var(--text-soft)', lineHeight: 1.45 }}>{u.description}</div>}
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
   )
 }
 
@@ -199,6 +94,7 @@ const STATUS_STYLES: Record<GoalStatus, { label: string; color: string; channel:
   'in-progress': { label: 'In progress', color: 'var(--text-warning)', channel: 'var(--goal-in-progress-rgb)' },
   planned: { label: 'Planned', color: 'var(--text-soft)', channel: 'var(--goal-planned-rgb)' },
   exploring: { label: 'Exploring', color: 'var(--text-violet)', channel: 'var(--goal-exploring-rgb)' },
+  later: { label: 'Later', color: 'var(--text-soft)', channel: 'var(--goal-planned-rgb)' },
 }
 
 function StatusPill({ status }: { status: GoalStatus }) {
@@ -222,31 +118,91 @@ function StatusPill({ status }: { status: GoalStatus }) {
   )
 }
 
-export function FutureGoalsCard({ goals }: { goals: FutureGoal[] }) {
+// One roadmap column ("Short term" / "Long term"): header, then a row per goal.
+export function RoadmapCard({ title, meta, dotColor, goals }: { title: string; meta: string; dotColor: string; goals: FutureGoal[] }) {
   return (
     <div style={cardStyle}>
       <div style={cardHeaderStyle}>
         <div style={cardTitleStyle}>
-          <Dot color="var(--roadmap-dot)" />
-          Future goals
+          <Dot color={dotColor} />
+          {title}
         </div>
-        <div style={cardMetaStyle}>Roadmap</div>
+        <div style={cardMetaStyle}>{meta}</div>
       </div>
-      <div style={{ padding: '0 16px' }}>
-        {goals.length === 0 ? (
-          <EmptyRow text="No goals listed" />
-        ) : (
-          goals.map((g, i) => (
-            <ItemRow
-              key={`${g.title}-${i}`}
-              title={g.title}
-              description={g.description}
-              last={i === goals.length - 1}
-              right={<StatusPill status={g.status} />}
-            />
-          ))
-        )}
+      {goals.length === 0 ? (
+        <EmptyRow text="Nothing here yet" />
+      ) : (
+        goals.map((g, i) => (
+          <div
+            key={`${g.title}-${i}`}
+            style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, padding: '12px 16px', borderBottom: i < goals.length - 1 ? rowDivider : 'none' }}
+          >
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-strong)', marginBottom: 3 }}>{g.title}</div>
+              {g.description && <div style={{ fontSize: 12, color: 'var(--text-soft)', lineHeight: 1.45 }}>{g.description}</div>}
+            </div>
+            <div style={{ flexShrink: 0 }}><StatusPill status={g.status} /></div>
+          </div>
+        ))
+      )}
+    </div>
+  )
+}
+
+export function DiscordCard() {
+  return (
+    <div style={{ ...cardStyle, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 16, padding: '18px 20px', marginTop: sectionGap }}>
+      <div
+        style={{
+          width: 44,
+          height: 44,
+          borderRadius: 8,
+          background: 'rgb(var(--palette-discord-500-rgb) / 0.12)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexShrink: 0,
+        }}
+      >
+        <Image src="/disc.png" alt="" width={22} height={16} />
       </div>
+      <div style={{ flex: '1 1 260px', minWidth: 0 }}>
+        <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-strong)', marginBottom: 3 }}>Talk to the devs directly</div>
+        <div style={{ fontSize: 12, color: 'var(--text-soft)', lineHeight: 1.45 }}>
+          Join the Greenify Discord to share feedback, suggest features, or connect with other job seekers.
+        </div>
+      </div>
+      <a
+        href={DISCORD_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 8,
+          height: 34,
+          padding: '0 14px',
+          borderRadius: 4,
+          border: '1px solid var(--border-strong)',
+          background: 'rgb(var(--ink-rgb) / 0.05)',
+          color: 'var(--text-strong)',
+          fontSize: 13,
+          fontWeight: 600,
+          textDecoration: 'none',
+          whiteSpace: 'nowrap',
+          flexShrink: 0,
+          transition: 'background 150ms',
+        }}
+        onMouseEnter={e => { e.currentTarget.style.background = 'rgb(var(--ink-rgb) / 0.1)' }}
+        onMouseLeave={e => { e.currentTarget.style.background = 'rgb(var(--ink-rgb) / 0.05)' }}
+      >
+        Join Discord
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
+          <polyline points="15 3 21 3 21 9" />
+          <line x1="10" y1="14" x2="21" y2="3" />
+        </svg>
+      </a>
     </div>
   )
 }
