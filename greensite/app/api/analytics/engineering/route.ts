@@ -1,7 +1,11 @@
-import { supabase } from '@/lib/db/supabase';
+import { requireUser } from '@/lib/auth/require-user';
 import { NextRequest } from 'next/server';
 
 export async function GET(request: NextRequest) {
+    const auth = await requireUser(request);
+    if (auth instanceof Response) return auth;
+    const supabase = auth.client;
+
     try {
         const { searchParams } = new URL(request.url);
         const location = searchParams.get('location') ?? '';

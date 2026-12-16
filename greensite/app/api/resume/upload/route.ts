@@ -83,9 +83,6 @@ export async function POST(request: Request) {
 
     } catch (error) {
         console.error('Resume upload error:', error);
-        return Response.json({
-            error: 'Failed to process resume',
-            details: error instanceof Error ? error.message : 'Unknown error'
-        }, { status: 500 });
+        return Response.json({ error: 'Failed to process resume' }, { status: 500 });
     }
 }

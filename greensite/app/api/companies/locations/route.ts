@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { requireUser } from '@/lib/auth/require-user'
 import { supabaseAdmin } from '@/lib/db/supabase-admin'
 
 /**
@@ -10,9 +11,12 @@ import { supabaseAdmin } from '@/lib/db/supabase-admin'
  * Response: { cities: string[] }, sorted alphabetically.
  */
 
-const CACHE_HEADERS = { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' }
+const CACHE_HEADERS = { 'Cache-Control': 'private, max-age=300' }
 
 export async function GET(request: NextRequest) {
+  const auth = await requireUser(request)
+  if (auth instanceof Response) return auth
+
   const company = request.nextUrl.searchParams.get('company')?.trim()
 
   if (!company) {
