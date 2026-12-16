@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/db/supabase'
+import { requireUser } from '@/lib/auth/require-user';
 import { NextRequest } from 'next/server'
 
 /**
@@ -6,6 +6,10 @@ import { NextRequest } from 'next/server'
  * Returns real subcategory breakdown + weekly trend data for a given category.
  */
 export async function GET(request: NextRequest) {
+  const auth = await requireUser(request);
+  if (auth instanceof Response) return auth;
+  const supabase = auth.client;
+
   const { searchParams } = new URL(request.url)
   const category = searchParams.get('category') ?? 'engineering'
   const location = searchParams.get('location') ?? ''

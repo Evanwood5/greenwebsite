@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { requireUser } from '@/lib/auth/require-user'
 import { supabaseAdmin } from '@/lib/db/supabase-admin'
 import { IRRELEVANT_FIELD_ID, jobsListingCutoff } from '@/lib/types/jobs'
 import { FIELDS, Field, TIMEFRAME_DAYS, analyticsCutoff, fieldToCategory } from '@/lib/types/analytics'
@@ -19,7 +20,7 @@ import { FIELDS, Field, TIMEFRAME_DAYS, analyticsCutoff, fieldToCategory } from 
  */
 
 // The list only changes when the scraper runs, so let the CDN cache it briefly.
-const CACHE_HEADERS = { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' }
+const CACHE_HEADERS = { 'Cache-Control': 'private, max-age=300' }
 
 type Scope = 'jobs' | 'listed' | 'all'
 
@@ -28,6 +29,9 @@ function parseScope(value: string | null): Scope {
 }
 
 export async function GET(request: NextRequest) {
+  const auth = await requireUser(request)
+  if (auth instanceof Response) return auth
+
   const params = request.nextUrl.searchParams
   const scope = parseScope(params.get('scope'))
 

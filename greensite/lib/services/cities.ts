@@ -3,9 +3,10 @@
 // empty dropdown.
 
 import type { Field } from '@/lib/types/analytics'
+import { authFetch } from '@/lib/utils/authFetch'
 
 async function getCities(url: string): Promise<string[]> {
-  const res = await fetch(url)
+  const res = await authFetch(url)
   const body = await res.json().catch(() => ({}))
   if (!res.ok) {
     throw new Error(`${url} failed (${res.status}): ${body?.error ?? 'unknown error'}`)
