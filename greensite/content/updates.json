@@ -20,17 +20,20 @@
     {
       "title": "Interview prep per company",
       "description": "Practice questions tailored to each job you save.",
-      "status": "in-progress"
+      "status": "in-progress",
+      "term": "short"
     },
     {
       "title": "Email alerts for tracked companies",
       "description": "Get a daily digest when a company you follow posts a new role.",
-      "status": "planned"
+      "status": "planned",
+      "term": "short"
     },
     {
       "title": "Salary insights",
       "description": "See typical pay ranges next to each posting.",
-      "status": "exploring"
+      "status": "exploring",
+      "term": "long"
     }
   ]
 }

@@ -706,6 +706,7 @@ export function TopCitiesChart({ data, title }: { data: City[]; title: string })
 
   const visibleData = fullList.slice(0, initialCount);
   const maxJobs = Math.max(...fullList.map(city => city.jobCount), 1);
+  const countDigits = String(maxJobs).length;
 
   const renderRows = (rows: City[]) => (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -731,9 +732,9 @@ export function TopCitiesChart({ data, title }: { data: City[]; title: string })
               {displayName}
             </div>
 
-            <div style={{ 
+            <div style={{
               flex: 1,
-              position: "relative",
+              minWidth: 0,
               height: 32,
               display: "flex",
               alignItems: "center",
@@ -747,16 +748,21 @@ export function TopCitiesChart({ data, title }: { data: City[]; title: string })
                   transition: "width 0.3s ease",
                 }}
               />
-              
-              <div style={{
-                position: "absolute",
-                right: 8,
-                fontSize: 13,
-                fontWeight: 600,
-                color: "var(--text-strong)",
-              }}>
-                {city.jobCount}
-              </div>
+            </div>
+
+            {/* Count sits in its own column so even the longest bar stops before it.
+                The column is exactly as wide as the largest count (tabular digits are
+                1ch each), so the bar-to-number gap matches the 12px name-to-bar gap. */}
+            <div style={{
+              width: `${countDigits}ch`,
+              flexShrink: 0,
+              textAlign: "right",
+              fontVariantNumeric: "tabular-nums",
+              fontSize: 13,
+              fontWeight: 600,
+              color: "var(--text-strong)",
+            }}>
+              {city.jobCount}
             </div>
           </div>
         );
