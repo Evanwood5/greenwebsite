@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     // Anon client scoped to user's JWT — auth.uid() will resolve in RLS policies
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      (process.env.NEXT_PUBLIC_SUPABASE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)!,
       { global: { headers: { Authorization: `Bearer ${token}` } } }
     )
 
@@ -37,6 +37,17 @@ export async function POST(request: Request) {
       return Response.json({ error: 'orgId must be a number or null' }, { status: 400 })
     }
 
+    if (body.orgId !== null) {
+      const { data: org } = await supabase
+        .from('orgs')
+        .select('id')
+        .eq('id', body.orgId)
+        .maybeSingle()
+      if (!org) {
+        return Response.json({ error: 'Unknown organization' }, { status: 400 })
+      }
+    }
+
     const { error: upsertError } = await supabase
       .from('profiles')
       .upsert(
@@ -48,20 +59,13 @@ export async function POST(request: Request) {
       )
 
     if (upsertError) {
-      return Response.json(
-        { error: 'Failed to sync profile org_id', details: upsertError.message },
-        { status: 500 },
-      )
+      console.error('[api/profile/sync-org] upsert failed:', upsertError)
+      return Response.json({ error: 'Failed to sync profile org_id' }, { status: 500 })
     }
 
     return Response.json({ success: true })
   } catch (error) {
-    return Response.json(
-      {
-        error: 'Unexpected server error',
-        details: error instanceof Error ? error.message : 'Unknown error',
-      },
-      { status: 500 },
-    )
+    console.error('[api/profile/sync-org] unexpected error:', error)
+    return Response.json({ error: 'Unexpected server error' }, { status: 500 })
   }
 }
