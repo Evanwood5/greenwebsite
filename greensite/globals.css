@@ -248,7 +248,7 @@ html {
   --text-violet-soft: var(--palette-purple-300);
   --text-warning: var(--palette-amber-400);
 
-  /* Updates page roadmap: the "Future goals" dot, and the tint channels for
+  /* Updates page roadmap: the "Short term" dot, and the tint channels for
      each goal status pill (pill text uses --text-warning / -soft / -violet). */
   --roadmap-dot: var(--palette-orange-500);
   --goal-in-progress-rgb: var(--palette-amber-400-rgb);

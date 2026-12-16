@@ -1,44 +1,30 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { fetchTrackedCompanies } from '@/lib/services/companies'
-import { CompanyRow } from '@/lib/types/updates'
 import { updatesContent } from '@/lib/utils/updates'
-import { UpdatesHeader, TrackedCompaniesCard, CurrentUpdatesCard, FutureGoalsCard } from './components'
+import { UpdatesHeader, JustShipped, RoadmapCard, DiscordCard } from './components'
 
-// Two columns that stack once the page is too narrow for both.
-const rowStyle: React.CSSProperties = { display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'flex-start' }
-const colStyle: React.CSSProperties = { flex: '1 1 380px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14 }
+// Two roadmap columns that stack once the page is too narrow for both.
+const rowStyle: React.CSSProperties = { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }
+const colStyle: React.CSSProperties = { flex: '1 1 380px', minWidth: 0 }
 
 export default function UpdatesPage() {
-  const [companies, setCompanies] = useState<CompanyRow[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(false)
-
-  useEffect(() => {
-    let cancelled = false
-    fetchTrackedCompanies()
-      .then(rows => { if (!cancelled) setCompanies(rows) })
-      .catch(err => {
-        console.error('Failed to load companies:', err)
-        if (!cancelled) setError(true)
-      })
-      .finally(() => { if (!cancelled) setLoading(false) })
-    return () => { cancelled = true }
-  }, [])
+  const { currentUpdates, futureGoals } = updatesContent
+  const shortTerm = futureGoals.filter(g => g.term === 'short')
+  const longTerm = futureGoals.filter(g => g.term === 'long')
 
   return (
     <div style={{ maxWidth: 1300, margin: '0 auto' }}>
       <UpdatesHeader />
+      <JustShipped updates={currentUpdates} />
       <div style={rowStyle}>
         <div style={colStyle}>
-          <TrackedCompaniesCard companies={companies} loading={loading} error={error} />
+          <RoadmapCard title="Short term" meta="Next few weeks" dotColor="var(--roadmap-dot)" goals={shortTerm} />
         </div>
         <div style={colStyle}>
-          <CurrentUpdatesCard updates={updatesContent.currentUpdates} />
-          <FutureGoalsCard goals={updatesContent.futureGoals} />
+          <RoadmapCard title="Long term" meta="Roadmap" dotColor="var(--text-violet)" goals={longTerm} />
         </div>
       </div>
+      <DiscordCard />
     </div>
   )
 }
