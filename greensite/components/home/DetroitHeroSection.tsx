@@ -31,8 +31,8 @@ export default function DetroitHeroSection() {
         </h2>
 
         <p className="text-[18px] text-white/80 leading-relaxed mb-10 max-w-lg">
-          Real-time job tracking directly from company career pages.
-          Discover opportunities before they hit major job boards.
+          Greenify is built for Michigan job seekers. We follow local employers
+          and match you to roles that fit, so you find the right job faster.
         </p>
 
         <Link
