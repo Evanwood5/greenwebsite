@@ -3,6 +3,7 @@
 import { useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { supabase } from '@/lib/db/supabase'
+import { authFetch } from '@/lib/utils/authFetch'
 import Navbar from '@/components/layout/Navbar'
 import { panelCardStyle } from '@/lib/utils/auth'
 import { ConfirmPanel, OtpInput, ResendLink } from './components'
@@ -35,13 +36,8 @@ function ConfirmContent() {
       setError(verifyError.message)
       setLoading(false)
     } else {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (user) {
-        await supabase
-          .from('profiles')
-          .update({ terms_accepted_at: new Date().toISOString() })
-          .eq('user_id', user.id)
-      }
+      // Recorded on the server. If this fails, the terms gate asks again on the next page.
+      await authFetch('/api/profile/accept-terms', { method: 'POST' }).catch(() => {})
       router.push('/jobs')
     }
   }
@@ -55,20 +51,8 @@ function ConfirmContent() {
         We sent a confirmation code to <strong>{email}</strong>.
       </p>
 
-      <div style={{
-        display: 'flex',
-        alignItems: 'flex-start',
-        gap: '8px',
-        background: 'rgb(var(--palette-rust-600-rgb, 180 40 40) / 0.07)',
-        border: '1px solid rgb(var(--palette-rust-600-rgb, 180 40 40) / 0.18)',
-        borderRadius: '10px',
-        padding: '10px 14px',
-        marginBottom: '20px',
-        fontSize: '13px',
-        color: 'var(--text-secondary)',
-        lineHeight: 1.5,
-      }}>
-        ⚠️ Emails can take up to 4 minutes — please be patient. If you don&apos;t see it, check your junk or spam folder.
+      <div style={{ background: '#FFF4E5', border: '1px solid #F5C28B', borderRadius: '8px', color: '#7A4A12', fontSize: '13px', padding: '10px 12px', marginTop: '-8px', marginBottom: '20px' }}>
+        The code may go to your junk or spam folder.
       </div>
 
       <form onSubmit={handleSubmit}>

@@ -137,8 +137,8 @@ export default function HeroSection({ user }: HeroSectionProps) {
             className="text-[17px] lg:text-[18px] leading-[1.7] max-w-lg lg:mx-0 mx-auto mb-10"
             style={{ color: 'var(--palette-forest-500)' }}
           >
-            Real-time job tracking directly from company career pages.{' '}
-            Discover opportunities before they hit major job boards.
+            Greenify is built for Michigan job seekers. We follow local employers{' '}
+            and match you to roles that fit, so you find the right job faster.
           </p>
 
           <div className="flex flex-wrap lg:justify-start justify-center items-center gap-5 mb-14">

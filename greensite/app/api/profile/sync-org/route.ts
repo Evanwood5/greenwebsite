@@ -48,19 +48,21 @@ export async function POST(request: Request) {
       }
     }
 
-    const { error: upsertError } = await supabase
+    // Update only. The profile row is created by the database trigger when the
+    // user verifies their email, so this route never creates rows.
+    const { data: updated, error: updateError } = await supabase
       .from('profiles')
-      .upsert(
-        {
-          user_id: body.userId,
-          org_id: body.orgId,
-        },
-        { onConflict: 'user_id' },
-      )
+      .update({ org_id: body.orgId })
+      .eq('user_id', body.userId)
+      .select('user_id')
 
-    if (upsertError) {
-      console.error('[api/profile/sync-org] upsert failed:', upsertError)
+    if (updateError) {
+      console.error('[api/profile/sync-org] update failed:', updateError)
       return Response.json({ error: 'Failed to sync profile org_id' }, { status: 500 })
+    }
+
+    if (!updated || updated.length === 0) {
+      return Response.json({ error: 'Profile not found' }, { status: 404 })
     }
 
     return Response.json({ success: true })

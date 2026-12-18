@@ -1,21 +1,26 @@
 'use client'
 
 import { useState } from 'react'
-import { supabase } from '@/lib/db/supabase'
+import { authFetch } from '@/lib/utils/authFetch'
 
-export function TermsGate({ userId, onAccepted }: { userId: string; onAccepted: () => void }) {
+export function TermsGate({ onAccepted }: { userId: string; onAccepted: () => void }) {
   const [accepted, setAccepted] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
   const handleAccept = async () => {
     if (!accepted) return
     setLoading(true)
-    await supabase
-      .from('profiles')
-      .update({ terms_accepted_at: new Date().toISOString() })
-      .eq('user_id', userId)
-    setLoading(false)
-    onAccepted()
+    setError('')
+    try {
+      const res = await authFetch('/api/profile/accept-terms', { method: 'POST' })
+      if (!res.ok) throw new Error('request failed')
+      onAccepted()
+    } catch {
+      setError('Could not save your acceptance. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -59,6 +64,10 @@ export function TermsGate({ userId, onAccepted }: { userId: string; onAccepted: 
             </a>
           </label>
         </div>
+
+        {error && (
+          <p style={{ color: 'var(--text-secondary)', fontSize: '13px', marginBottom: '10px' }}>{error}</p>
+        )}
 
         <button
           onClick={handleAccept}
