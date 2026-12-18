@@ -18,20 +18,20 @@
   ],
   "futureGoals": [
     {
-      "title": "Interview prep per company",
-      "description": "Practice questions tailored to each job you save.",
+      "title": "More companies",
+      "description": "We are adding more Michigan employers so you see more of the jobs that are out there.",
       "status": "in-progress",
       "term": "short"
     },
     {
-      "title": "Email alerts for tracked companies",
-      "description": "Get a daily digest when a company you follow posts a new role.",
+      "title": "Company analytics",
+      "description": "See hiring trends for a single company: open roles, locations and experience levels.",
       "status": "planned",
       "term": "short"
     },
     {
-      "title": "Salary insights",
-      "description": "See typical pay ranges next to each posting.",
+      "title": "Smarter resume matching",
+      "description": "Better matches between your resume and open roles, with clearer reasons for each match.",
       "status": "exploring",
       "term": "long"
     }
