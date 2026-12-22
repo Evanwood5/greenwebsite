@@ -356,8 +356,8 @@ const CATEGORY_META: Record<JobCategory, { icon: React.ReactNode; color: string;
     ),
   },
   science: {
-    color: 'var(--palette-sky-500)',
-    bg: 'rgb(var(--palette-sky-500-rgb) / 0.08)',
+    color: 'var(--palette-green-500)',
+    bg: 'rgb(var(--palette-green-500-rgb) / 0.08)',
     icon: (
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M9 3h6"/><path d="M10 3v6L4.5 18.5A1.7 1.7 0 006 21h12a1.7 1.7 0 001.5-2.5L14 9V3"/><path d="M7.5 15h9"/>
