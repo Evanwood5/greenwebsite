@@ -1,7 +1,7 @@
 import { LegalSection,} from '@/lib/types/terms'
 
 
-export const LAST_UPDATED = 'November 23, 2026'
+export const LAST_UPDATED = 'December 22, 2026'
 
 export function paragraphsOf(body: string): string[] {
   return body.split('\n\n')
@@ -20,7 +20,7 @@ These Legal Terms constitute a legally binding agreement between you and Greenif
 
 We reserve the right to make changes to these Legal Terms at any time by updating the "Last updated" date. Your continued use of the Services after such changes constitutes your acceptance of the revised terms.
 
-The Services are intended for users who are at least 18 years old. Persons under the age of 18 are not permitted to use or register for the Services.`,
+The Services are intended for users who are at least 16 years old. If you are under 18, you may use the Services only with the permission of a parent or legal guardian. Persons under the age of 16 are not permitted to use or register for the Services.`,
   },
   {
     title: '1. Our Services',
@@ -38,7 +38,7 @@ No part of the Services, Content, or Marks may be copied, reproduced, scraped, a
   },
   {
     title: '3. User Representations',
-    body: `By using the Services, you represent and warrant that: (1) all registration information you submit is true, accurate, current, and complete; (2) you will maintain the accuracy of such information; (3) you have the legal capacity to agree to these Legal Terms; (4) you are not a minor in the jurisdiction in which you reside; (5) you will not access the Services through automated or non-human means, including bots or scripts; (6) you will not use the Services for any illegal or unauthorized purpose; (7) your use of the Services will not violate any applicable law or regulation; and (8) any resume, profile, or application information you provide is truthful and accurately represents your qualifications and experience.
+    body: `By using the Services, you represent and warrant that: (1) all registration information you submit is true, accurate, current, and complete; (2) you will maintain the accuracy of such information; (3) you have the legal capacity to agree to these Legal Terms; (4) you are at least 16 years old, and if you are under 18, you have your parent or guardian's permission to use the Services; (5) you will not access the Services through automated or non-human means, including bots or scripts; (6) you will not use the Services for any illegal or unauthorized purpose; (7) your use of the Services will not violate any applicable law or regulation; and (8) any resume, profile, or application information you provide is truthful and accurately represents your qualifications and experience.
 
 If you provide any information that is untrue, inaccurate, or incomplete, we have the right to suspend or terminate your account and refuse any current or future use of the Services.`,
   },
@@ -48,7 +48,7 @@ If you provide any information that is untrue, inaccurate, or incomplete, we hav
   },
   {
     title: '5. Prohibited Activities',
-    body: `You may not access or use the Services for any purpose other than that for which we make the Services available. As a user of the Services, you agree not to: systematically retrieve data to compile a database or directory without written permission; use data mining, robots, scrapers, or similar tools on the Services; attempt to gain unauthorized access to any portion of the Services; circumvent, disable, or interfere with security-related features; upload or transmit viruses or other harmful code; attempt to impersonate another user; use the Services to harass or harm another person; submit false, misleading, or fraudulent resume or profile information; use the Services for revenue-generating purposes without authorization; sell or transfer your account; decipher, decompile, disassemble, or reverse engineer any software comprising the Services; or apply to jobs without a genuine intent to seek employment.`,
+    body: `You may not access or use the Services for any purpose other than that for which we make the Services available. As a user of the Services, you agree not to: systematically retrieve data to compile a database or directory without written permission; use data mining, robots, scrapers, or similar tools on the Services; use the Services or their content to train, fine-tune, or build artificial intelligence or machine learning models, or access the Services with AI agents or other automated tools; attempt to gain unauthorized access to any portion of the Services; circumvent, disable, or interfere with security-related features; upload or transmit viruses or other harmful code; attempt to impersonate another user; use the Services to harass or harm another person; submit false, misleading, or fraudulent resume or profile information; use the Services for revenue-generating purposes without authorization; sell or transfer your account; decipher, decompile, disassemble, or reverse engineer any software comprising the Services; or apply to jobs without a genuine intent to seek employment.`,
   },
   {
     title: '6. Third-Party Job Data and Content',
@@ -56,7 +56,7 @@ If you provide any information that is untrue, inaccurate, or incomplete, we hav
 
 Greenify makes no representations or warranties regarding: the accuracy, completeness, or currency of any job listing; whether a listed position is still open or actively hiring; the legitimacy or conduct of any employer whose jobs appear on the platform; or whether compensation, location, or other listed details are accurate.
 
-Job listings and other content may contain links to third-party websites that are not under our control. We are not responsible for their content, privacy practices, or accuracy. The appearance of a company or job posting on Greenify does not constitute an endorsement or verification of that employer or opportunity.`,
+Job listings and other content may contain links to third-party websites that are not under our control. We are not responsible for their content, privacy practices, or accuracy. The appearance of a company or job posting on Greenify does not constitute an endorsement or verification of that employer or opportunity.\n\nCompany names, logos, and trademarks that appear on the Services belong to their respective owners and are shown only to identify the employers whose job postings appear on Greenify. Greenify is not affiliated with, sponsored by, or endorsed by these companies unless we say so expressly. If you own a mark shown on the Services and want it changed or removed, contact greenifyliveteam@gmail.com and we will respond promptly.\n\nTo the fullest extent permitted by law, you release Greenify from claims arising from your dealings with employers or others whose job postings appear on the Services.`,
   },
   {
     title: '7. AI-Powered Features — Disclaimer and Limitations',
@@ -64,17 +64,17 @@ Job listings and other content may contain links to third-party websites that ar
 
 You acknowledge and agree that: AI-generated matches and recommendations are suggestions only and do not constitute professional career advice; AI Features may produce inaccurate, incomplete, or irrelevant results — no AI system is perfect; Greenify does not guarantee that AI-generated matches will result in interviews, job offers, or employment outcomes of any kind; you should not rely solely on AI-generated recommendations when making career decisions; and Greenify is not responsible for any decisions you make based on AI-generated content.
 
-AI Features are currently powered by self-hosted, open-source language models running on computing infrastructure at Michigan State University. We may change the models, providers, or infrastructure used for AI Features in the future.
+AI Features are currently powered by self-hosted, open-source language models running on Michigan State University's high-performance computing cluster (HPCC). We may change the models, providers, or infrastructure used for AI Features in the future.
 
 We reserve the right to modify, update, or discontinue AI Features at any time without notice.`,
   },
   {
     title: '8. Resume and Profile Data',
-    body: `When you upload a resume or provide profile information through the Services, you grant Greenify a limited, non-exclusive license to store, process, and use that information solely for the purpose of providing the Services to you, including generating AI-powered job matches and recommendations.
+    body: `When you upload a resume (when this feature is available) or provide profile information through the Services, you grant Greenify a limited, non-exclusive license to store, process, and use that information solely for the purpose of providing the Services to you, including generating AI-powered job matches and recommendations.
 
 You represent and warrant that any resume or profile information you upload is accurate, your own original work, and that you have the right to upload and share such information.
 
-We will not sell your resume data to third parties, share your resume with employers without your explicit action, or use your resume data to train AI models in a way that identifies you personally without your consent. You may delete your resume and profile data at any time through your account settings.`,
+We will not sell your resume data to third parties, share your resume with employers without your explicit action, or use your resume data to train AI models in a way that identifies you personally without your consent. You may ask us to delete your resume and profile data at any time by emailing greenifyliveteam@gmail.com.`,
   },
   {
     title: '9. Services Management',
@@ -82,7 +82,7 @@ We will not sell your resume data to third parties, share your resume with emplo
   },
   {
     title: '10. Privacy Policy',
-    body: `We care about data privacy and security. By using the Services, you agree to be bound by our Privacy Policy, which is incorporated into these Legal Terms by reference. A full Privacy Policy will be published separately. If you have questions about how we collect or use your data, please contact us.`,
+    body: `We care about data privacy and security. By using the Services, you agree to be bound by our Privacy Policy, which is available at https://greenifylive.com/privacy and is incorporated into these Legal Terms by reference. If you have questions about how we collect or use your data, please contact us.`,
   },
   {
     title: '11. Copyright Infringements',
@@ -149,7 +149,7 @@ Website: https://greenifylive.com`,
   },
 ]
 
-export const TERMS_UPDATED_AT = '2026-11-23'
+export const TERMS_UPDATED_AT = '2026-12-22'
 
 export function needsTermsAcceptance(termsAcceptedAt: string | null): boolean {
   if (!termsAcceptedAt) return true
