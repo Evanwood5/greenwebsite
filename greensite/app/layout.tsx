@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Greenify - Sustainable Career Opportunities",
-  description: "Discover sustainable job opportunities that match your values. Connect with eco-conscious companies building a better future.",
+  title: "Greenify - Michigan's Best Job Platform",
+  description: "Greenify is built for Michigan job seekers. We follow local employers and match you to roles that fit, so you find the right job faster.",
   icons: {
     icon: '/finally.png',
   },
