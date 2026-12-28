@@ -16,25 +16,48 @@ export function jobsListingCutoff(): Date {
 
 export type Job = Database['public']['Tables']['job_postings_ingest']['Row']
 
-export interface FilterOptions {
-  category: string
-  subCategory: string
-  level: string
-  jobType: string
-  isRemote: string
-  location: string
+// Filters that hold a list of picked values. Picks are OR'd within a filter and
+// AND'd across filters; an empty list means the filter is off.
+export interface MultiFilters {
+  category: string[]
+  subCategory: string[]
+  level: string[]
+  jobType: string[]
+  location: string[]
+  isRemote: string[]   // 'remote' | 'onsite'
+}
+
+export type FilterGroup = keyof MultiFilters
+
+// Display order of the dropdowns and the "Filtered by" chips.
+export const FILTER_GROUPS: FilterGroup[] = ['category', 'subCategory', 'level', 'jobType', 'location', 'isRemote']
+
+export const JOB_CATEGORIES = ['Tech', 'Engineering', 'Health', 'Business', 'Science']
+
+export interface FilterOptions extends MultiFilters {
   searchTerm: string
 }
 
 export const EMPTY_FILTERS: FilterOptions = {
-  category: '',
-  subCategory: '',
-  level: '',
-  jobType: '',
-  isRemote: '',
-  location: '',
+  category: [],
+  subCategory: [],
+  level: [],
+  jobType: [],
+  location: [],
+  isRemote: [],
   searchTerm: '',
 }
+
+// The columns needed to count how many listed jobs match each filter option.
+export type JobFacetRow = Pick<Job, 'job_title' | 'company_name' | 'job_field_id' | 'experience_level' | 'job_type' | 'is_remote' | 'locations'>
+
+export interface FieldMaps {
+  category: Record<number, string>      // field id -> lowercase category
+  subCategory: Record<number, string>   // field id -> sub-category
+}
+
+// Jobs per option value, for each filter.
+export type FacetCounts = Record<FilterGroup, Record<string, number>>
 
 export interface JobPage {
   data: Job[]

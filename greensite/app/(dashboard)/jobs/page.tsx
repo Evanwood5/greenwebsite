@@ -1,23 +1,22 @@
 'use client'
 
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import JobList from '@/components/jobs/JobList'
 import { getFieldMaps, resolveFieldIds, fetchJobs, countJobsSince } from '@/lib/services/jobs'
 import { getSavedJobIds, toggleJobSaved } from '@/lib/services/savedJobs'
-import { loadResource } from '@/lib/utils/dataCache'
-import { savedJobsResource, companyOptionsResource } from '@/lib/services/dashboardData'
+import { loadResource, useResource } from '@/lib/utils/dataCache'
+import { savedJobsResource, companyOptionsResource, jobFacetsResource } from '@/lib/services/dashboardData'
 import { fetchListedJobCities } from '@/lib/services/cities'
-import { JOBS_PER_PAGE, Job, FilterOptions, EMPTY_FILTERS } from '@/lib/types/jobs'
+import { JOBS_PER_PAGE, Job, FieldMaps, FilterGroup, FilterOptions, EMPTY_FILTERS } from '@/lib/types/jobs'
+import { computeFacetCounts, parseSavedFilters, subCategoriesOf } from '@/lib/utils/jobs'
 import { FilterBar, ErrorBanner, Pagination } from './components'
 
 function loadFiltersFromStorage(): FilterOptions {
-  const empty = { ...EMPTY_FILTERS }
-  if (typeof window === 'undefined') return empty
+  if (typeof window === 'undefined') return { ...EMPTY_FILTERS }
   try {
-    const saved = localStorage.getItem('jobFilters')
-    return saved ? { ...empty, ...JSON.parse(saved) } : empty
-  } catch { return empty }
+    return parseSavedFilters(localStorage.getItem('jobFilters'))
+  } catch { return { ...EMPTY_FILTERS } }
 }
 
 // The current page is remembered per filter set, so coming back to the Jobs tab
@@ -55,15 +54,9 @@ export default function JobsPage() {
   const [companyCount, setCompanyCount] = useState<number | null>(null)
   const [michiganCities, setMichiganCities] = useState<string[]>([])
   const [filters, setFilters] = useState<FilterOptions>(loadFiltersFromStorage)
-  const [searchInput, setSearchInput] = useState(() => {
-    if (typeof window === 'undefined') return ''
-    try {
-      const saved = localStorage.getItem('jobFilters')
-      return saved ? JSON.parse(saved).searchTerm ?? '' : ''
-    } catch { return '' }
-  })
-  const [fieldCategoryMap, setFieldCategoryMap] = useState<Record<number, string>>({})
-  const [fieldSubCategoryMap, setFieldSubCategoryMap] = useState<Record<number, string>>({})
+  const [searchInput, setSearchInput] = useState(filters.searchTerm)
+  const [fieldMaps, setFieldMaps] = useState<FieldMaps>({ category: {}, subCategory: {} })
+  const { data: facetRows } = useResource(jobFacetsResource)
   const requestRef = useRef(0)
   const fieldIdCacheRef = useRef(new Map<string, number[]>())
   const topRef = useRef<HTMLDivElement>(null)
@@ -109,20 +102,17 @@ export default function JobsPage() {
     }
   }
 
-  // Build fieldCategoryMap and fieldSubCategoryMap for job icons and subcategory display
+  // Field id -> category / sub-category, for job icons, the sub-category filter and its counts
   useEffect(() => {
-    getFieldMaps().then(({ category, subCategory }) => {
-      setFieldCategoryMap(category)
-      setFieldSubCategoryMap(subCategory)
-    })
+    getFieldMaps().then(setFieldMaps)
   }, [])
 
-  const resolveFieldIdsCached = useCallback(async (category: string, subCategory: string): Promise<number[]> => {
-    if (!category) return []
-    const key = `${category}|${subCategory}`
+  const resolveFieldIdsCached = useCallback(async (categories: string[], subCategories: string[]): Promise<number[]> => {
+    if (categories.length === 0) return []
+    const key = JSON.stringify([categories, subCategories])
     const cached = fieldIdCacheRef.current.get(key)
     if (cached) return cached
-    const ids = await resolveFieldIds(category, subCategory)
+    const ids = await resolveFieldIds(categories, subCategories)
     fieldIdCacheRef.current.set(key, ids)
     return ids
   }, [])
@@ -218,11 +208,22 @@ export default function JobsPage() {
     return () => clearTimeout(timer)
   }, [searchInput, filters.searchTerm])
 
-  const handleFilterChange = (key: keyof FilterOptions, value: string) => {
-    setFilters(prev => key === 'category'
-      ? { ...prev, category: value, subCategory: '' }
-      : { ...prev, [key]: value }
-    )
+  const subCategories = useMemo(() => subCategoriesOf(filters.category, fieldMaps), [filters.category, fieldMaps])
+  const facetCounts = useMemo(
+    () => facetRows && computeFacetCounts(facetRows, fieldMaps, filters),
+    [facetRows, fieldMaps, filters],
+  )
+
+  const handleFilterChange = (group: FilterGroup, values: string[]) => {
+    setFilters(prev => {
+      const next = { ...prev, [group]: values }
+      if (group === 'category') {
+        // Drop sub-categories whose category is no longer picked.
+        const available = subCategoriesOf(values, fieldMaps)
+        next.subCategory = prev.subCategory.filter(s => available.includes(s))
+      }
+      return next
+    })
     setJobs([])
   }
 
@@ -270,7 +271,9 @@ export default function JobsPage() {
           onSearchInputChange={setSearchInput}
           onFilterChange={handleFilterChange}
           onClear={handleClearFilters}
+          subCategories={subCategories}
           michiganCities={michiganCities}
+          counts={facetCounts}
         />
       </div>
 
@@ -280,8 +283,8 @@ export default function JobsPage() {
         <JobList
           jobs={jobs}
           loading={loading}
-          fieldCategoryMap={fieldCategoryMap}
-          fieldSubCategoryMap={fieldSubCategoryMap}
+          fieldCategoryMap={fieldMaps.category}
+          fieldSubCategoryMap={fieldMaps.subCategory}
           savedJobIds={[...savedJobIds]}
           onSaveToggle={handleSaveToggle}
         />
