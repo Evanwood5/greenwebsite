@@ -7,7 +7,7 @@ export const IRRELEVANT_FIELD_ID = 61
 export const JOBS_PER_PAGE = 20
 
 // The Jobs page lists postings from the last N days. Shared with the Jobs city
-// dropdown (/api/cities?scope=listed) so it only offers cities with listed jobs.
+// dropdown (/api/cities?scope=places) so it only offers cities with listed jobs.
 export const JOBS_LISTING_WINDOW_DAYS = 30
 
 export function jobsListingCutoff(): Date {
@@ -17,20 +17,35 @@ export function jobsListingCutoff(): Date {
 export type Job = Database['public']['Tables']['job_postings_ingest']['Row']
 
 // Filters that hold a list of picked values. Picks are OR'd within a filter and
-// AND'd across filters; an empty list means the filter is off.
+// AND'd across filters; an empty list means the filter is off. Region, county and
+// location (city) act as one filter: a job in any picked place matches.
 export interface MultiFilters {
   category: string[]
   subCategory: string[]
   level: string[]
   jobType: string[]
-  location: string[]
+  region: string[]
+  county: string[]
+  location: string[]   // cities
   isRemote: string[]   // 'remote' | 'onsite'
 }
 
 export type FilterGroup = keyof MultiFilters
 
-// Display order of the dropdowns and the "Filtered by" chips.
-export const FILTER_GROUPS: FilterGroup[] = ['category', 'subCategory', 'level', 'jobType', 'location', 'isRemote']
+// Display order of the dropdowns and the "Filtered by" chips. The place groups
+// share one dropdown.
+export const FILTER_GROUPS: FilterGroup[] = ['category', 'subCategory', 'level', 'jobType', 'region', 'county', 'location', 'isRemote']
+
+export type PlaceGroup = 'region' | 'county' | 'location'
+export const PLACE_GROUPS: PlaceGroup[] = ['region', 'county', 'location']
+
+// A city with listed jobs. County and region are null for cities missing from
+// the michigan_cities table.
+export interface JobPlace {
+  city: string
+  county: string | null
+  region: string | null
+}
 
 export const JOB_CATEGORIES = ['Tech', 'Engineering', 'Health', 'Business', 'Science']
 
@@ -43,9 +58,18 @@ export const EMPTY_FILTERS: FilterOptions = {
   subCategory: [],
   level: [],
   jobType: [],
+  region: [],
+  county: [],
   location: [],
   isRemote: [],
   searchTerm: '',
+}
+
+// Filters plus what they resolve to in job_postings_ingest.
+export interface JobQuery {
+  filters: FilterOptions
+  fieldIds: number[]        // for the picked categories / sub-categories
+  cities: string[] | null   // for the picked places; null when none are picked
 }
 
 // The columns needed to count how many listed jobs match each filter option.

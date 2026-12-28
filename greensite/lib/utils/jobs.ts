@@ -1,4 +1,4 @@
-import { EMPTY_FILTERS, FILTER_GROUPS, FacetCounts, FieldMaps, FilterGroup, FilterOptions, JOB_CATEGORIES, JobFacetRow } from '@/lib/types/jobs'
+import { EMPTY_FILTERS, FILTER_GROUPS, FacetCounts, FieldMaps, FilterGroup, FilterOptions, JOB_CATEGORIES, JobFacetRow, JobPlace, PLACE_GROUPS, PlaceGroup } from '@/lib/types/jobs'
 
 // Pure helpers for the Jobs page filters.
 
@@ -31,16 +31,44 @@ export function subCategoriesOf(categories: string[], maps: FieldMaps): string[]
   return [...new Set(names)].sort((a, b) => a.localeCompare(b))
 }
 
-function facetValues(row: JobFacetRow, maps: FieldMaps): Record<FilterGroup, string[]> {
+/** Normalized city name, for matching job cities to the michigan_cities table. */
+export const cityKey = (city: string) => city.trim().toLowerCase()
+
+/** Regions, counties and cities that have listed jobs, sorted by name. */
+export function placeOptions(places: JobPlace[]): Record<PlaceGroup, string[]> {
+  const names = (values: (string | null)[]) =>
+    [...new Set(values.filter((v): v is string => Boolean(v)))].sort((a, b) => a.localeCompare(b))
+  return {
+    region: names(places.map(p => p.region)),
+    county: names(places.map(p => p.county)),
+    location: names(places.map(p => p.city)),
+  }
+}
+
+export const hasPlaceFilter = (filters: FilterOptions) => PLACE_GROUPS.some(g => filters[g].length > 0)
+
+/** Every city covered by the picked regions, counties and cities. */
+export function citiesInPickedPlaces(filters: FilterOptions, places: JobPlace[]): string[] {
+  const covered = places.filter(p =>
+    (p.region !== null && filters.region.includes(p.region)) || (p.county !== null && filters.county.includes(p.county)),
+  )
+  return [...new Set([...filters.location, ...covered.map(p => p.city)])]
+}
+
+function facetValues(row: JobFacetRow, maps: FieldMaps, placeByCity: Map<string, JobPlace>): Record<FilterGroup, string[]> {
   const fieldId = row.job_field_id
   const category = fieldId == null ? undefined : JOB_CATEGORIES.find(c => c.toLowerCase() === maps.category[fieldId])
   const subCategory = fieldId == null ? undefined : maps.subCategory[fieldId]
+  const cities = Array.isArray(row.locations) ? [...new Set(row.locations as string[])] : []
+  const rowPlaces = cities.map(city => placeByCity.get(cityKey(city)))
   return {
     category: category ? [category] : [],
     subCategory: subCategory ? [subCategory] : [],
     level: row.experience_level ? [row.experience_level] : [],
     jobType: row.job_type ? [row.job_type] : [],
-    location: Array.isArray(row.locations) ? [...new Set(row.locations as string[])] : [],
+    region: [...new Set(rowPlaces.flatMap(p => p?.region ?? []))],
+    county: [...new Set(rowPlaces.flatMap(p => p?.county ?? []))],
+    location: cities,
     isRemote: row.is_remote == null ? [] : [row.is_remote ? 'remote' : 'onsite'],
   }
 }
@@ -50,20 +78,25 @@ function facetValues(row: JobFacetRow, maps: FieldMaps): Record<FilterGroup, str
  * A filter's own picks are ignored, since checking another box in it adds jobs.
  * Mirrors filteredJobsQuery (lib/services/jobs.ts).
  */
-export function computeFacetCounts(rows: JobFacetRow[], maps: FieldMaps, filters: FilterOptions): FacetCounts {
-  const counts: FacetCounts = { category: {}, subCategory: {}, level: {}, jobType: {}, location: {}, isRemote: {} }
+export function computeFacetCounts(rows: JobFacetRow[], maps: FieldMaps, places: JobPlace[], filters: FilterOptions): FacetCounts {
+  const counts: FacetCounts = { category: {}, subCategory: {}, level: {}, jobType: {}, region: {}, county: {}, location: {}, isRemote: {} }
   const term = filters.searchTerm.toLowerCase()
+  const placeByCity = new Map(places.map(p => [cityKey(p.city), p]))
+  const placePicked = hasPlaceFilter(filters)
+  const isPlace = (group: FilterGroup) => (PLACE_GROUPS as FilterGroup[]).includes(group)
 
   for (const row of rows) {
     if (term && !row.job_title?.toLowerCase().includes(term) && !row.company_name?.toLowerCase().includes(term)) continue
 
-    const values = facetValues(row, maps)
-    const failed = FILTER_GROUPS.filter(g => filters[g].length > 0 && !values[g].some(v => filters[g].includes(v)))
+    const values = facetValues(row, maps, placeByCity)
+    const matches = (g: FilterGroup) => values[g].some(v => filters[g].includes(v))
+    const placeFailed = placePicked && !PLACE_GROUPS.some(matches)
+    const failed = FILTER_GROUPS.filter(g => !isPlace(g) && filters[g].length > 0 && !matches(g))
 
     for (const group of FILTER_GROUPS) {
       // Sub-categories depend on the category, so they don't limit its counts.
       const counted = failed.every(f => f === group || (group === 'category' && f === 'subCategory'))
-      if (!counted) continue
+      if (!counted || (placeFailed && !isPlace(group))) continue
       for (const value of values[group]) counts[group][value] = (counts[group][value] ?? 0) + 1
     }
   }

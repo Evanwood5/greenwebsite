@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/db/supabase'
-import { IRRELEVANT_FIELD_ID, FieldMaps, FilterOptions, Job, JobFacetRow, JobPage, jobsListingCutoff } from '@/lib/types/jobs'
+import { IRRELEVANT_FIELD_ID, FieldMaps, Job, JobFacetRow, JobPage, JobQuery, jobsListingCutoff } from '@/lib/types/jobs'
 
 // All database calls related to fetching and filtering job postings,
 // resolving field ids, and saved-job membership.
@@ -43,7 +43,7 @@ function anyCityFilter(cities: string[]): string {
 
 // Postings since `since` that match every filter, with an exact count.
 // computeFacetCounts (lib/utils/jobs.ts) mirrors these rules; keep them in sync.
-function filteredJobsQuery(filters: FilterOptions, fieldIds: number[], since: Date, head = false) {
+function filteredJobsQuery({ filters, fieldIds, cities }: JobQuery, since: Date, head = false) {
   let query = supabase
     .from('job_postings_ingest')
     .select('*', { count: 'exact', head })
@@ -52,18 +52,18 @@ function filteredJobsQuery(filters: FilterOptions, fieldIds: number[], since: Da
     .eq('is_initial_load', false)
 
   if (filters.searchTerm) query = query.or(`job_title.ilike.%${filters.searchTerm}%,company_name.ilike.%${filters.searchTerm}%`)
-  // No matching field ids means no job can match; -1 is never a real id.
+  // No matching field ids or cities means no job can match; -1 is never a real id.
   if (filters.category.length > 0) query = query.in('job_field_id', fieldIds.length > 0 ? fieldIds : [-1])
   if (filters.level.length > 0) query = query.in('experience_level', filters.level)
   if (filters.jobType.length > 0) query = query.in('job_type', filters.jobType)
-  if (filters.location.length > 0) query = query.or(anyCityFilter(filters.location))
+  if (cities) query = cities.length > 0 ? query.or(anyCityFilter(cities)) : query.eq('job_field_id', -1)
   if (filters.isRemote.length > 0) query = query.in('is_remote', filters.isRemote.map(v => v === 'remote'))
 
   return query
 }
 
-export async function fetchJobs(filters: FilterOptions, fieldIds: number[], from: number, to: number): Promise<JobPage> {
-  const { data, error, count } = await filteredJobsQuery(filters, fieldIds, jobsListingCutoff())
+export async function fetchJobs(jobQuery: JobQuery, from: number, to: number): Promise<JobPage> {
+  const { data, error, count } = await filteredJobsQuery(jobQuery, jobsListingCutoff())
     .order('created_at', { ascending: false })
     // Tiebreaker: batch-ingested jobs share created_at, so without a unique
     // secondary key Postgres can return ties in a different order per request,
@@ -119,8 +119,8 @@ export async function fetchJobsByIds(ids: string[]): Promise<Job[]> {
   return data ?? []
 }
 
-export async function countJobsSince(filters: FilterOptions, fieldIds: number[], date: Date): Promise<number> {
-  const { error, count } = await filteredJobsQuery(filters, fieldIds, date, true)
+export async function countJobsSince(jobQuery: JobQuery, date: Date): Promise<number> {
+  const { error, count } = await filteredJobsQuery(jobQuery, date, true)
   if (error) throw error
   return count || 0
 }

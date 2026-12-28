@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
-import { FILTER_GROUPS, FacetCounts, FilterGroup, FilterOptions, JOB_CATEGORIES } from '@/lib/types/jobs'
+import { createContext, useContext, useState, useEffect, useRef } from 'react'
+import { FILTER_GROUPS, FacetCounts, FilterGroup, FilterOptions, JOB_CATEGORIES, PLACE_GROUPS, PlaceGroup } from '@/lib/types/jobs'
 
 interface FilterOption { label: string; value: string; icon?: React.ReactNode }
 
@@ -10,6 +10,8 @@ const FILTER_LABELS: Record<FilterGroup, string> = {
   subCategory: 'Sub-category',
   level: 'Level',
   jobType: 'Job type',
+  region: 'Region',
+  county: 'County',
   location: 'City',
   isRemote: 'Remote',
 }
@@ -36,6 +38,7 @@ const REMOTE_OPTIONS: FilterOption[] = [
 ]
 
 const MENU_WIDTH = 240
+const FLYOUT_GAP = 6
 
 const countBadge: React.CSSProperties = {
   flexShrink: 0, minWidth: '18px', height: '18px', padding: '0 5px', borderRadius: '9px',
@@ -45,26 +48,38 @@ const countBadge: React.CSSProperties = {
   fontSize: '11px', fontWeight: 700, lineHeight: 1,
 }
 
-// A filter button that opens a checkbox list. Picks apply right away; Done just
-// closes the menu. With `showSelection` (Category) the button shows the first
-// pick's icon and name plus "+N"; otherwise it keeps its name plus a count.
-function MultiSelect({ label, options, selected, counts, onChange, disabled, showSelection }: {
+const menuPanel: React.CSSProperties = {
+  background: 'var(--surface-panel)', border: '1px solid rgb(var(--ink-rgb) / 0.12)', borderRadius: '6px',
+  boxShadow: '0 8px 24px rgb(var(--shadow-rgb) / 0.5)', zIndex: 100,
+}
+
+const menuHeader: React.CSSProperties = {
+  padding: '9px 12px', borderBottom: '1px solid var(--border-default)', color: 'var(--text-soft)',
+  fontSize: '10px', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase',
+}
+
+// What a menu tells its content: how to close it, and whether a side list fits
+// to its left.
+const MenuContext = createContext<{ close: () => void; roomLeft: boolean }>({ close: () => {}, roomLeft: false })
+
+// A filter button and the menu it opens. The button shows `label` plus how many
+// values are picked, or, when `shown` is given, that pick's icon and name plus
+// "+N" for the rest. The menu content is unmounted while closed.
+function FilterMenu({ label, selectedCount, shown, disabled, children }: {
   label: string
-  options: FilterOption[]
-  selected: string[]
-  counts?: Record<string, number>
-  onChange: (values: string[]) => void
+  selectedCount: number
+  shown?: FilterOption
   disabled?: boolean
-  showSelection?: boolean
+  children: React.ReactNode
 }) {
   const [open, setOpen] = useState(false)
   const [menuShift, setMenuShift] = useState(0)
+  const [roomLeft, setRoomLeft] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
 
-  const active = selected.length > 0
-  const shown = showSelection && active ? options.find(o => o.value === selected[0]) : undefined
-  const badge = shown ? (selected.length > 1 ? `+${selected.length - 1}` : null) : active ? String(selected.length) : null
+  const active = selectedCount > 0
+  const badge = shown ? (selectedCount > 1 ? `+${selectedCount - 1}` : null) : active ? String(selectedCount) : null
 
   useEffect(() => {
     if (!open) return
@@ -87,12 +102,18 @@ function MultiSelect({ label, options, selected, counts, onChange, disabled, sho
   const toggleOpen = () => {
     // Shift the menu left when it would run off the right edge of the window.
     const left = ref.current?.getBoundingClientRect().left ?? 0
-    setMenuShift(Math.min(0, window.innerWidth - 16 - MENU_WIDTH - left))
+    const shift = Math.min(0, window.innerWidth - 16 - MENU_WIDTH - left)
+    setMenuShift(shift)
+    // <main> scrolls, so anything past its left edge (the sidebar) is cut off.
+    const mainLeft = ref.current?.closest('main')?.getBoundingClientRect().left ?? 0
+    setRoomLeft(left + shift - mainLeft >= MENU_WIDTH + FLYOUT_GAP)
     setOpen(o => !o)
   }
 
-  const toggleValue = (value: string) =>
-    onChange(selected.includes(value) ? selected.filter(v => v !== value) : [...selected, value])
+  const close = () => {
+    setOpen(false)
+    buttonRef.current?.focus()
+  }
 
   const border = shown
     ? 'var(--text-info)'
@@ -106,7 +127,7 @@ function MultiSelect({ label, options, selected, counts, onChange, disabled, sho
       <button
         ref={buttonRef}
         type="button"
-        aria-label={active ? `${label}, ${selected.length} selected` : label}
+        aria-label={active ? `${label}, ${selectedCount} selected` : label}
         aria-expanded={open}
         disabled={disabled}
         onClick={toggleOpen}
@@ -151,76 +172,259 @@ function MultiSelect({ label, options, selected, counts, onChange, disabled, sho
             top: 'calc(100% + 4px)',
             left: menuShift,
             width: `${MENU_WIDTH}px`,
-            background: 'var(--surface-panel)',
-            border: '1px solid rgb(var(--ink-rgb) / 0.12)',
-            borderRadius: '6px',
-            boxShadow: '0 8px 24px rgb(var(--shadow-rgb) / 0.5)',
-            zIndex: 100,
-            overflow: 'hidden',
+            ...menuPanel,
           }}
         >
-          <div style={{ padding: '9px 12px', borderBottom: '1px solid var(--border-default)', color: 'var(--text-soft)', fontSize: '10px', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-            Select one or more
-          </div>
-          <div style={{ maxHeight: '280px', overflowY: 'auto', padding: '4px' }}>
-            {options.length === 0 && (
-              <div style={{ padding: '8px', color: 'var(--text-soft)', fontSize: '12px' }}>No options</div>
-            )}
-            {options.map(opt => {
-              const checked = selected.includes(opt.value)
-              return (
-                <label
-                  key={opt.value}
-                  className={checked ? undefined : 'hover:bg-[var(--surface-hover)]'}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    padding: '7px 8px',
-                    borderRadius: '4px',
-                    fontSize: '12px',
-                    background: checked ? 'rgb(var(--ink-rgb) / 0.08)' : undefined,
-                    color: checked ? 'var(--text-strong)' : 'var(--text-secondary)',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => toggleValue(opt.value)}
-                    style={{ flexShrink: 0, width: '13px', height: '13px', margin: 0, accentColor: 'var(--palette-neutral-500)', cursor: 'pointer' }}
-                  />
-                  {opt.icon && <span style={{ flexShrink: 0, color: 'var(--text-soft)', display: 'flex' }}>{opt.icon}</span>}
-                  <span style={{ flex: 1, minWidth: 0 }}>{opt.label}</span>
-                  {counts && (
-                    <span style={{ flexShrink: 0, color: 'var(--text-soft)', fontSize: '11px', fontVariantNumeric: 'tabular-nums' }}>
-                      {(counts[opt.value] ?? 0).toLocaleString()}
-                    </span>
-                  )}
-                </label>
-              )
-            })}
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', borderTop: '1px solid var(--border-default)' }}>
-            <button
-              type="button"
-              disabled={!active}
-              onClick={() => onChange([])}
-              style={{ background: 'none', border: 'none', padding: '4px 0', color: 'var(--text-soft)', fontSize: '12px', cursor: active ? 'pointer' : 'default', opacity: active ? 1 : 0.5 }}
-            >
-              Clear
-            </button>
-            <button
-              type="button"
-              onClick={() => { setOpen(false); buttonRef.current?.focus() }}
-              style={{ background: 'var(--text-secondary)', color: 'var(--text-inverse)', border: 'none', borderRadius: '4px', padding: '6px 14px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
-            >
-              Done
-            </button>
-          </div>
+          <MenuContext.Provider value={{ close, roomLeft }}>{children}</MenuContext.Provider>
         </div>
       )}
     </div>
+  )
+}
+
+function MenuFooter({ active, onClear }: { active: boolean; onClear: () => void }) {
+  const { close } = useContext(MenuContext)
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', borderTop: '1px solid var(--border-default)' }}>
+      <button
+        type="button"
+        disabled={!active}
+        onClick={onClear}
+        style={{ background: 'none', border: 'none', padding: '4px 0', color: 'var(--text-soft)', fontSize: '12px', cursor: active ? 'pointer' : 'default', opacity: active ? 1 : 0.5 }}
+      >
+        Clear
+      </button>
+      <button
+        type="button"
+        onClick={close}
+        style={{ background: 'var(--text-secondary)', color: 'var(--text-inverse)', border: 'none', borderRadius: '4px', padding: '6px 14px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
+      >
+        Done
+      </button>
+    </div>
+  )
+}
+
+// Checkbox list. Picks apply right away.
+function OptionList({ options, selected, counts, onChange, emptyText = 'No options' }: {
+  options: FilterOption[]
+  selected: string[]
+  counts?: Record<string, number>
+  onChange: (values: string[]) => void
+  emptyText?: string
+}) {
+  const toggleValue = (value: string) =>
+    onChange(selected.includes(value) ? selected.filter(v => v !== value) : [...selected, value])
+
+  return (
+    <div style={{ maxHeight: '280px', overflowY: 'auto', padding: '4px' }}>
+      {options.length === 0 && (
+        <div style={{ padding: '8px', color: 'var(--text-soft)', fontSize: '12px' }}>{emptyText}</div>
+      )}
+      {options.map(opt => {
+        const checked = selected.includes(opt.value)
+        return (
+          <label
+            key={opt.value}
+            className={checked ? undefined : 'hover:bg-[var(--surface-hover)]'}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '7px 8px',
+              borderRadius: '4px',
+              fontSize: '12px',
+              background: checked ? 'rgb(var(--ink-rgb) / 0.08)' : undefined,
+              color: checked ? 'var(--text-strong)' : 'var(--text-secondary)',
+              cursor: 'pointer',
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={checked}
+              onChange={() => toggleValue(opt.value)}
+              style={{ flexShrink: 0, width: '13px', height: '13px', margin: 0, accentColor: 'var(--palette-neutral-500)', cursor: 'pointer' }}
+            />
+            {opt.icon && <span style={{ flexShrink: 0, color: 'var(--text-soft)', display: 'flex' }}>{opt.icon}</span>}
+            <span style={{ flex: 1, minWidth: 0 }}>{opt.label}</span>
+            {counts && (
+              <span style={{ flexShrink: 0, color: 'var(--text-soft)', fontSize: '11px', fontVariantNumeric: 'tabular-nums' }}>
+                {(counts[opt.value] ?? 0).toLocaleString()}
+              </span>
+            )}
+          </label>
+        )
+      })}
+    </div>
+  )
+}
+
+// With `showSelection` (Category) the button shows the first pick instead of a count.
+function MultiSelect({ label, options, selected, counts, onChange, disabled, showSelection }: {
+  label: string
+  options: FilterOption[]
+  selected: string[]
+  counts?: Record<string, number>
+  onChange: (values: string[]) => void
+  disabled?: boolean
+  showSelection?: boolean
+}) {
+  return (
+    <FilterMenu
+      label={label}
+      selectedCount={selected.length}
+      shown={showSelection ? options.find(o => o.value === selected[0]) : undefined}
+      disabled={disabled}
+    >
+      <div style={menuHeader}>Select one or more</div>
+      <OptionList options={options} selected={selected} counts={counts} onChange={onChange} />
+      <MenuFooter active={selected.length > 0} onClear={() => onChange([])} />
+    </FilterMenu>
+  )
+}
+
+const PLACE_PLURALS: Record<PlaceGroup, string> = { region: 'regions', county: 'counties', location: 'cities' }
+
+interface PlaceSelectProps {
+  options: Record<PlaceGroup, FilterOption[]>
+  filters: FilterOptions
+  counts?: FacetCounts
+  onChange: (group: PlaceGroup, values: string[]) => void
+}
+
+// Searchable checkbox list of one kind of place.
+function PlaceList({ group, options, filters, counts, onChange, focusSearch }: PlaceSelectProps & { group: PlaceGroup; focusSearch: boolean }) {
+  const [search, setSearch] = useState('')
+  const term = search.trim().toLowerCase()
+  const matching = options[group].filter(o => o.label.toLowerCase().includes(term))
+
+  return (
+    <>
+      <div style={{ padding: '8px 8px 4px' }}>
+        <input
+          type="text"
+          autoFocus={focusSearch}
+          placeholder={`Search ${PLACE_PLURALS[group]}`}
+          aria-label={`Search ${PLACE_PLURALS[group]}`}
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          style={{ width: '100%', height: '30px', padding: '0 10px', borderRadius: '4px', border: '1px solid var(--border-strong)', background: 'rgb(var(--ink-rgb) / 0.03)', color: 'var(--text-secondary)', fontSize: '12px', outline: 'none', boxSizing: 'border-box' }}
+        />
+      </div>
+      <OptionList
+        options={matching}
+        selected={filters[group]}
+        counts={counts?.[group]}
+        onChange={values => onChange(group, values)}
+        emptyText={term ? 'No matches' : undefined}
+      />
+      <MenuFooter active={filters[group].length > 0} onClear={() => onChange(group, [])} />
+    </>
+  )
+}
+
+const ChevronLeft = () => (
+  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, color: 'var(--text-soft)' }}>
+    <polyline points="15 6 9 12 15 18" />
+  </svg>
+)
+
+const ChevronRight = () => (
+  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, color: 'var(--text-soft)' }}>
+    <polyline points="9 6 15 12 9 18" />
+  </svg>
+)
+
+// Pick how to filter (region, county or city). Hovering or clicking an option
+// opens its list to the left, slightly lower. Without room there (phones), a
+// tap swaps the list in instead, with a back button.
+function PlaceMenu(props: PlaceSelectProps) {
+  const { filters, onChange } = props
+  const { roomLeft } = useContext(MenuContext)
+  const [group, setGroup] = useState<PlaceGroup | null>(null)
+  const [focusSearch, setFocusSearch] = useState(false)
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+
+  useEffect(() => () => clearTimeout(hoverTimer.current), [])
+
+  const show = (next: PlaceGroup, focus: boolean) => {
+    clearTimeout(hoverTimer.current)
+    setFocusSearch(focus)
+    setGroup(next)
+  }
+
+  // Once a list is open, wait briefly before switching, so crossing another
+  // option on the way to the list doesn't swap it.
+  const handleHover = (next: PlaceGroup) => {
+    clearTimeout(hoverTimer.current)
+    if (!roomLeft || next === group) return
+    if (group) hoverTimer.current = setTimeout(() => show(next, false), 150)
+    else show(next, false)
+  }
+
+  if (group && !roomLeft) {
+    return (
+      <>
+        <button
+          type="button"
+          aria-label="Back to region, county or city"
+          onClick={() => setGroup(null)}
+          style={{ ...menuHeader, width: '100%', display: 'flex', alignItems: 'center', gap: '6px', background: 'none', borderTop: 'none', borderLeft: 'none', borderRight: 'none', cursor: 'pointer' }}
+        >
+          <ChevronLeft />
+          {FILTER_LABELS[group]}
+        </button>
+        <PlaceList {...props} group={group} focusSearch={focusSearch} />
+      </>
+    )
+  }
+
+  return (
+    <>
+      <div style={menuHeader}>Filter by</div>
+      <div style={{ padding: '4px' }}>
+        {PLACE_GROUPS.map(g => (
+          <button
+            key={g}
+            type="button"
+            aria-expanded={roomLeft ? g === group : undefined}
+            onPointerEnter={e => { if (e.pointerType === 'mouse') handleHover(g) }}
+            onPointerLeave={() => clearTimeout(hoverTimer.current)}
+            onClick={() => show(g, true)}
+            className={g === group ? undefined : 'hover:bg-[var(--surface-hover)]'}
+            style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '8px', padding: '8px', border: 'none', borderRadius: '4px', background: g === group ? 'rgb(var(--ink-rgb) / 0.08)' : undefined, color: g === group ? 'var(--text-strong)' : 'var(--text-secondary)', fontSize: '12px', textAlign: 'left', cursor: 'pointer' }}
+          >
+            {roomLeft && <ChevronLeft />}
+            <span style={{ flex: 1 }}>{FILTER_LABELS[g]}</span>
+            {filters[g].length > 0 && <span style={countBadge}>{filters[g].length}</span>}
+            {!roomLeft && <ChevronRight />}
+          </button>
+        ))}
+      </div>
+      <MenuFooter
+        active={PLACE_GROUPS.some(g => filters[g].length > 0)}
+        onClear={() => PLACE_GROUPS.forEach(g => onChange(g, []))}
+      />
+      {group && (
+        <div
+          role="group"
+          aria-label={`${FILTER_LABELS[group]} options`}
+          style={{ ...menuPanel, position: 'absolute', top: '28px', right: `calc(100% + ${FLYOUT_GAP}px)`, width: `${MENU_WIDTH}px` }}
+        >
+          <div style={menuHeader}>{FILTER_LABELS[group]}</div>
+          {/* Keyed so each list starts with an empty search. */}
+          <PlaceList key={`${group}:${focusSearch}`} {...props} group={group} focusSearch={focusSearch} />
+        </div>
+      )}
+    </>
+  )
+}
+
+function PlaceSelect(props: PlaceSelectProps) {
+  return (
+    <FilterMenu label={FILTER_LABELS.location} selectedCount={PLACE_GROUPS.reduce((n, g) => n + props.filters[g].length, 0)}>
+      <PlaceMenu {...props} />
+    </FilterMenu>
   )
 }
 
@@ -285,7 +489,7 @@ export function FilterBar({
   onFilterChange,
   onClear,
   subCategories,
-  michiganCities,
+  places,
   counts,
 }: {
   stats: JobStat[]
@@ -296,7 +500,7 @@ export function FilterBar({
   onFilterChange: (group: FilterGroup, values: string[]) => void
   onClear: () => void
   subCategories: string[]
-  michiganCities: string[]
+  places: Record<PlaceGroup, string[]>
   counts?: FacetCounts   // undefined until loaded
 }) {
   const options: Record<FilterGroup, FilterOption[]> = {
@@ -304,7 +508,9 @@ export function FilterBar({
     subCategory: subCategories.map(toOption),
     level: LEVEL_OPTIONS,
     jobType: JOB_TYPE_OPTIONS,
-    location: michiganCities.map(toOption),
+    region: places.region.map(toOption),
+    county: places.county.map(toOption),
+    location: places.location.map(toOption),
     isRemote: REMOTE_OPTIONS,
   }
 
@@ -378,17 +584,21 @@ export function FilterBar({
           )}
         </div>
 
-        {FILTER_GROUPS.map(group => (
+        {FILTER_GROUPS.filter(g => g !== 'region' && g !== 'county').map(group => (
           <div key={group} style={controlCell}>
-            <MultiSelect
-              label={FILTER_LABELS[group]}
-              options={options[group]}
-              selected={filters[group]}
-              counts={counts?.[group]}
-              onChange={values => onFilterChange(group, values)}
-              disabled={group === 'subCategory' && filters.category.length === 0}
-              showSelection={group === 'category'}
-            />
+            {group === 'location' ? (
+              <PlaceSelect options={options} filters={filters} counts={counts} onChange={onFilterChange} />
+            ) : (
+              <MultiSelect
+                label={FILTER_LABELS[group]}
+                options={options[group]}
+                selected={filters[group]}
+                counts={counts?.[group]}
+                onChange={values => onFilterChange(group, values)}
+                disabled={group === 'subCategory' && filters.category.length === 0}
+                showSelection={group === 'category'}
+              />
+            )}
           </div>
         ))}
       </div>
