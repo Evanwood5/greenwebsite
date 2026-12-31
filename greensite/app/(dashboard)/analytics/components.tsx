@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, LabelList, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
+import LawIcon from '@/components/ui/LawIcon'
 import { Field, City, Company, CityOption, SubcategoryCount } from '@/lib/types/analytics'
 
 const FIELDS: { id: Field; label: string; icon: React.ReactNode }[] = [
@@ -63,6 +64,7 @@ const FIELDS: { id: Field; label: string; icon: React.ReactNode }[] = [
       </svg>
     ),
   },
+  { id: 'law', label: 'Law', icon: <LawIcon size={14} /> },
 ]
 
 export function FieldSelector({ value, onChange }: { value: Field; onChange: (field: Field) => void }) {

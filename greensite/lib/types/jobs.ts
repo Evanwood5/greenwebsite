@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Database } from '@/lib/supabase'
 // Stable IDs that never change — avoids async race condition on first load
 // Other/Irrelevant field id from job_field_counts
@@ -20,7 +21,7 @@ export type Job = Database['public']['Tables']['job_postings_ingest']['Row']
 // AND'd across filters; an empty list means the filter is off. Region, county and
 // location (city) act as one filter: a job in any picked place matches.
 export interface MultiFilters {
-  category: string[]
+  category: string[]   // at most one; sub-categories belong to it
   subCategory: string[]
   level: string[]
   jobType: string[]
@@ -47,7 +48,7 @@ export interface JobPlace {
   region: string | null
 }
 
-export const JOB_CATEGORIES = ['Tech', 'Engineering', 'Health', 'Business', 'Science']
+export const JOB_CATEGORIES = ['Tech', 'Engineering', 'Health', 'Business', 'Science', 'Law']
 
 export interface FilterOptions extends MultiFilters {
   searchTerm: string
@@ -87,4 +88,39 @@ export interface JobPage {
   data: Job[]
   count: number
   hasMore: boolean
+}
+
+// ---- Filter bar UI ----
+
+// Colors of one filter value. All are CSS variables; `rgb` is a channel token
+// for tints: rgb(${rgb} / 0.12).
+export interface FilterColor {
+  text: string
+  rgb: string
+  solid: string   // fill for dots, checkboxes and icon circles
+}
+
+export interface FilterOption {
+  label: string
+  value: string
+  icon?: ReactNode
+  color?: FilterColor
+}
+
+export interface ChipColors {
+  color: string
+  background: string
+  border: string
+}
+
+export interface PlaceSelectProps {
+  options: Record<PlaceGroup, FilterOption[]>
+  filters: FilterOptions
+  counts?: FacetCounts
+  onChange: (group: PlaceGroup, values: string[]) => void
+}
+
+export interface JobStat {
+  label: string
+  value: string
 }

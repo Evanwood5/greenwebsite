@@ -15,8 +15,10 @@ export function parseSavedFilters(raw: string | null): FilterOptions {
     const list = Array.isArray(value) ? value : [value]
     filters[group] = [...new Set(list.filter((v): v is string => typeof v === 'string' && v !== ''))]
   }
-  // A sub-category only applies within a category.
-  if (filters.category.length === 0) filters.subCategory = []
+  // Only one category can be picked, and sub-categories belong to it. Older
+  // versions allowed several, so keep the first and drop the mixed sub-categories.
+  if (filters.category.length !== 1) filters.subCategory = []
+  filters.category = filters.category.slice(0, 1)
   if (typeof values.searchTerm === 'string') filters.searchTerm = values.searchTerm
   return filters
 }

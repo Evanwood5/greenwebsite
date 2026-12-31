@@ -239,9 +239,8 @@ export default function JobsPage() {
     setFilters(prev => {
       const next = { ...prev, [group]: values }
       if (group === 'category') {
-        // Drop sub-categories whose category is no longer picked.
-        const available = subCategoriesOf(values, fieldMaps)
-        next.subCategory = prev.subCategory.filter(s => available.includes(s))
+        // Sub-categories belong to the category that was just replaced or cleared.
+        next.subCategory = []
       }
       return next
     })

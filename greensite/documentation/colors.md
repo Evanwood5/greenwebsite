@@ -11,14 +11,14 @@ to enforce this.
 Raw values captured from the existing UI. Pass A kept every distinct color so the
 UI stayed pixel-identical. Pass B merged only near-identical shades that serve the
 same purpose (see [Pass B merges](#pass-b-merges)); the remaining primitives are
-**86 hex colors** (`neutral-735`, `neutral-775`, `neutral-125`, `green-525`, `pink-300` and `pink-700` were added later for the dark job card surface/hover, the light dashboard background, the Apply button hover and the Jobs level filter chip).
+**84 hex colors** (`neutral-735`, `neutral-775`, `neutral-125` and `green-525` were added later for the dark job card surface/hover, the light dashboard background and the Apply button hover).
 
 Names describe hue and lightness (for example `--palette-forest-800`), not usage.
 Semantic roles belong on the semantic layer below.
 
 ### 2. RGB channels (`--palette-*-rgb`)
 
-Channel triplets used for translucent colors (**28 tokens**):
+Channel triplets used for translucent colors (**27 tokens**):
 
 ```css
 rgb(var(--palette-white-rgb) / 0.06)
@@ -81,7 +81,9 @@ raw `--palette-*` neutrals or white. Dashboard-only roles beyond the shared set:
 | `--surface-card-hover` | job card hover background |
 | `--text-soft` | text between secondary and tertiary |
 | `--chart-axis`, `--chart-grid`, `--chart-tooltip-border` | Recharts |
-| `--text-danger`, `--text-success`, `--text-brand`, `--text-info`, `--text-violet`, `--text-warning`, `--text-pink` (+ `-soft` variants) | status and category text |
+| `--text-danger`, `--text-success`, `--text-brand`, `--text-info`, `--text-violet`, `--text-warning` (+ `-soft` variants) | status and category text |
+| `--badge-surface`, `--badge-text` | filter count badge (light grey in both modes) |
+| `--control-accent` | checkbox / radio fill |
 | `--roadmap-dot` | Updates page "Short term" header dot |
 | `--goal-in-progress-rgb`, `--goal-planned-rgb`, `--goal-exploring-rgb` | Updates page status pill tints: `rgb(var(--goal-planned-rgb) / 0.12)` |
 

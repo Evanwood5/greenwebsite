@@ -1,9 +1,8 @@
 'use client'
 
-import { createContext, useContext, useState, useEffect, useRef } from 'react'
-import { FILTER_GROUPS, FacetCounts, FilterGroup, FilterOptions, JOB_CATEGORIES, PLACE_GROUPS, PlaceGroup } from '@/lib/types/jobs'
-
-interface FilterOption { label: string; value: string; icon?: React.ReactNode }
+import { createContext, useContext, useState, useEffect, useId, useRef } from 'react'
+import LawIcon from '@/components/ui/LawIcon'
+import { ChipColors, FILTER_GROUPS, FacetCounts, FilterColor, FilterGroup, FilterOption, FilterOptions, JOB_CATEGORIES, JobStat, PLACE_GROUPS, PlaceGroup, PlaceSelectProps } from '@/lib/types/jobs'
 
 const FILTER_LABELS: Record<FilterGroup, string> = {
   category: 'Category',
@@ -22,16 +21,39 @@ const CATEGORY_ICONS: Record<string, React.ReactNode> = {
   Health: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>,
   Business: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>,
   Science: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 2h6M10 2v4l-4 7a4 4 0 004 4h4a4 4 0 004-4l-4-7V2"/></svg>,
+  Law: <LawIcon size={14} />,
+}
+
+const BLUE: FilterColor = { text: 'var(--text-info)', rgb: 'var(--palette-blue-400-rgb)', solid: 'var(--palette-blue-600)' }
+const ORANGE: FilterColor = { text: 'var(--palette-orange-500)', rgb: 'var(--palette-orange-500-rgb)', solid: 'var(--palette-orange-500)' }
+const YELLOW: FilterColor = { text: 'var(--text-warning)', rgb: 'var(--palette-amber-400-rgb)', solid: 'var(--palette-amber-500)' }
+const PINK: FilterColor = { text: 'var(--text-danger-soft)', rgb: 'var(--palette-red-300-rgb)', solid: 'var(--palette-red-300)' }
+const RED: FilterColor = { text: 'var(--palette-red-500)', rgb: 'var(--palette-red-500-rgb)', solid: 'var(--palette-red-500)' }
+
+// Same colors as the category icons in the job table (CATEGORY_META in JobList).
+const CATEGORY_COLORS: Record<string, FilterColor> = {
+  Tech: BLUE,
+  Engineering: ORANGE,
+  Health: { text: 'var(--palette-rose-500)', rgb: 'var(--palette-rose-500-rgb)', solid: 'var(--palette-rose-500)' },
+  Business: { text: 'var(--text-violet)', rgb: 'var(--palette-purple-400-rgb)', solid: 'var(--palette-violet-600)' },
+  Science: { text: 'var(--palette-green-500)', rgb: 'var(--palette-green-500-rgb)', solid: 'var(--palette-green-600)' },
+  Law: YELLOW,
 }
 
 const toOption = (value: string): FilterOption => ({ label: value, value })
 
-const CATEGORY_OPTIONS: FilterOption[] = JOB_CATEGORIES.map(c => ({ ...toOption(c), icon: CATEGORY_ICONS[c] }))
+const CATEGORY_OPTIONS: FilterOption[] = JOB_CATEGORIES.map(c => ({ ...toOption(c), icon: CATEGORY_ICONS[c], color: CATEGORY_COLORS[c] }))
+// Same colors as the level tags in the job table.
 const LEVEL_OPTIONS: FilterOption[] = [
-  { label: 'Moderate', value: 'moderate' },
-  { label: 'Advanced', value: 'advanced' },
+  { label: 'Moderate', value: 'moderate', color: PINK },
+  { label: 'Advanced', value: 'advanced', color: RED },
 ]
-const JOB_TYPE_OPTIONS: FilterOption[] = ['Full Time', 'Part Time', 'Internship'].map(toOption)
+// Same colors as the job type tags in the job table.
+const JOB_TYPE_OPTIONS: FilterOption[] = [
+  { ...toOption('Full Time'), color: BLUE },
+  { ...toOption('Part Time'), color: ORANGE },
+  { ...toOption('Internship'), color: YELLOW },
+]
 const REMOTE_OPTIONS: FilterOption[] = [
   { label: 'Remote', value: 'remote' },
   { label: 'On-site', value: 'onsite' },
@@ -43,7 +65,7 @@ const FLYOUT_GAP = 6
 const countBadge: React.CSSProperties = {
   flexShrink: 0, minWidth: '18px', height: '18px', padding: '0 5px', borderRadius: '9px',
   display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-  background: 'var(--palette-neutral-200)', color: 'var(--palette-neutral-950)',
+  background: 'var(--badge-surface)', color: 'var(--badge-text)',
   boxShadow: '0 0 0 1px rgb(var(--ink-rgb) / 0.2)',   // keeps it visible on light-mode buttons
   fontSize: '11px', fontWeight: 700, lineHeight: 1,
 }
@@ -63,12 +85,14 @@ const menuHeader: React.CSSProperties = {
 const MenuContext = createContext<{ close: () => void; roomLeft: boolean }>({ close: () => {}, roomLeft: false })
 
 // A filter button and the menu it opens. The button shows `label` plus how many
-// values are picked, or, when `shown` is given, that pick's icon and name plus
-// "+N" for the rest. The menu content is unmounted while closed.
-function FilterMenu({ label, selectedCount, shown, disabled, children }: {
+// values are picked, or, when `shown` is given, that pick's icon and name.
+// `color` tints the button; without it the button is grey. The menu content is
+// unmounted while closed.
+function FilterMenu({ label, selectedCount, shown, color, disabled, children }: {
   label: string
   selectedCount: number
   shown?: FilterOption
+  color?: FilterColor
   disabled?: boolean
   children: React.ReactNode
 }) {
@@ -79,7 +103,6 @@ function FilterMenu({ label, selectedCount, shown, disabled, children }: {
   const buttonRef = useRef<HTMLButtonElement>(null)
 
   const active = selectedCount > 0
-  const badge = shown ? (selectedCount > 1 ? `+${selectedCount - 1}` : null) : active ? String(selectedCount) : null
 
   useEffect(() => {
     if (!open) return
@@ -115,11 +138,11 @@ function FilterMenu({ label, selectedCount, shown, disabled, children }: {
     buttonRef.current?.focus()
   }
 
-  const border = shown
-    ? 'var(--text-info)'
+  const border = color
+    ? color.text
     : open ? 'rgb(var(--ink-rgb) / 0.3)' : active ? 'rgb(var(--ink-rgb) / 0.18)' : 'var(--border-strong)'
-  const background = shown
-    ? 'rgb(var(--palette-blue-400-rgb) / 0.12)'
+  const background = color
+    ? `rgb(${color.rgb} / 0.12)`
     : active ? 'rgb(var(--ink-rgb) / 0.07)' : open ? 'rgb(var(--ink-rgb) / 0.06)' : 'rgb(var(--ink-rgb) / 0.03)'
 
   return (
@@ -127,7 +150,7 @@ function FilterMenu({ label, selectedCount, shown, disabled, children }: {
       <button
         ref={buttonRef}
         type="button"
-        aria-label={active ? `${label}, ${selectedCount} selected` : label}
+        aria-label={active ? `${label}, ${shown?.label ?? selectedCount} selected` : label}
         aria-expanded={open}
         disabled={disabled}
         onClick={toggleOpen}
@@ -150,9 +173,9 @@ function FilterMenu({ label, selectedCount, shown, disabled, children }: {
         }}
       >
         <span style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
-          {shown?.icon && <span style={{ flexShrink: 0, color: 'var(--text-info)', display: 'flex' }}>{shown.icon}</span>}
+          {shown?.icon && <span style={{ flexShrink: 0, color: color?.text, display: 'flex' }}>{shown.icon}</span>}
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{shown?.label ?? label}</span>
-          {badge && <span style={countBadge}>{badge}</span>}
+          {active && !shown && <span style={countBadge}>{selectedCount}</span>}
         </span>
         <svg
           width="11" height="11" viewBox="0 0 24 24" fill="none"
@@ -205,16 +228,18 @@ function MenuFooter({ active, onClear }: { active: boolean; onClear: () => void 
   )
 }
 
-// Checkbox list. Picks apply right away.
-function OptionList({ options, selected, counts, onChange, emptyText = 'No options' }: {
+// Checkbox list, or radio buttons when only one may be picked. Picks apply right away.
+function OptionList({ options, selected, counts, onChange, single, emptyText = 'No options' }: {
   options: FilterOption[]
   selected: string[]
   counts?: Record<string, number>
   onChange: (values: string[]) => void
+  single?: boolean
   emptyText?: string
 }) {
+  const radioName = useId()
   const toggleValue = (value: string) =>
-    onChange(selected.includes(value) ? selected.filter(v => v !== value) : [...selected, value])
+    onChange(single ? [value] : selected.includes(value) ? selected.filter(v => v !== value) : [...selected, value])
 
   return (
     <div style={{ maxHeight: '280px', overflowY: 'auto', padding: '4px' }}>
@@ -234,18 +259,20 @@ function OptionList({ options, selected, counts, onChange, emptyText = 'No optio
               padding: '7px 8px',
               borderRadius: '4px',
               fontSize: '12px',
-              background: checked ? 'rgb(var(--ink-rgb) / 0.08)' : undefined,
+              background: checked ? `rgb(${opt.color?.rgb ?? 'var(--ink-rgb)'} / ${opt.color ? 0.14 : 0.08})` : undefined,
               color: checked ? 'var(--text-strong)' : 'var(--text-secondary)',
               cursor: 'pointer',
             }}
           >
             <input
-              type="checkbox"
+              type={single ? 'radio' : 'checkbox'}
+              name={single ? radioName : undefined}
               checked={checked}
               onChange={() => toggleValue(opt.value)}
-              style={{ flexShrink: 0, width: '13px', height: '13px', margin: 0, accentColor: 'var(--palette-neutral-500)', cursor: 'pointer' }}
+              style={{ flexShrink: 0, width: '13px', height: '13px', margin: 0, accentColor: opt.color?.solid ?? 'var(--control-accent)', cursor: 'pointer' }}
             />
-            {opt.icon && <span style={{ flexShrink: 0, color: 'var(--text-soft)', display: 'flex' }}>{opt.icon}</span>}
+            {opt.icon && <span style={{ flexShrink: 0, color: opt.color?.text ?? 'var(--text-soft)', display: 'flex' }}>{opt.icon}</span>}
+            {opt.color && !opt.icon && <span style={{ flexShrink: 0, width: '8px', height: '8px', borderRadius: '50%', background: opt.color.solid }} />}
             <span style={{ flex: 1, minWidth: 0 }}>{opt.label}</span>
             {counts && (
               <span style={{ flexShrink: 0, color: 'var(--text-soft)', fontSize: '11px', fontVariantNumeric: 'tabular-nums' }}>
@@ -259,25 +286,69 @@ function OptionList({ options, selected, counts, onChange, emptyText = 'No optio
   )
 }
 
-// With `showSelection` (Category) the button shows the first pick instead of a count.
-function MultiSelect({ label, options, selected, counts, onChange, disabled, showSelection }: {
+// OptionList with a search box above it. `noun` names the options, e.g. "cities".
+function SearchableOptionList({ noun, autoFocus, options, selected, counts, onChange }: {
+  noun: string
+  autoFocus: boolean
+  options: FilterOption[]
+  selected: string[]
+  counts?: Record<string, number>
+  onChange: (values: string[]) => void
+}) {
+  const [search, setSearch] = useState('')
+  const term = search.trim().toLowerCase()
+
+  return (
+    <>
+      <div style={{ padding: '8px 8px 4px' }}>
+        <input
+          type="text"
+          autoFocus={autoFocus}
+          placeholder={`Search ${noun}`}
+          aria-label={`Search ${noun}`}
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          style={{ width: '100%', height: '30px', padding: '0 10px', borderRadius: '4px', border: '1px solid var(--border-strong)', background: 'rgb(var(--ink-rgb) / 0.03)', color: 'var(--text-secondary)', fontSize: '12px', outline: 'none', boxSizing: 'border-box' }}
+        />
+      </div>
+      <OptionList
+        options={options.filter(o => o.label.toLowerCase().includes(term))}
+        selected={selected}
+        counts={counts}
+        onChange={onChange}
+        emptyText={term ? 'No matches' : undefined}
+      />
+    </>
+  )
+}
+
+// The button takes the color of the first pick, if it has one. With `single`
+// (Category) only one value can be picked, and the button shows it. `searchNoun`
+// adds a search box.
+function FilterSelect({ label, options, selected, counts, onChange, disabled, single, searchNoun }: {
   label: string
   options: FilterOption[]
   selected: string[]
   counts?: Record<string, number>
   onChange: (values: string[]) => void
   disabled?: boolean
-  showSelection?: boolean
+  single?: boolean
+  searchNoun?: string
 }) {
+  const firstPick = options.find(o => o.value === selected[0])
+
   return (
     <FilterMenu
       label={label}
       selectedCount={selected.length}
-      shown={showSelection ? options.find(o => o.value === selected[0]) : undefined}
+      shown={single ? firstPick : undefined}
+      color={firstPick?.color}
       disabled={disabled}
     >
-      <div style={menuHeader}>Select one or more</div>
-      <OptionList options={options} selected={selected} counts={counts} onChange={onChange} />
+      <div style={menuHeader}>{single ? 'Select one' : 'Select one or more'}</div>
+      {searchNoun
+        ? <SearchableOptionList noun={searchNoun} autoFocus options={options} selected={selected} counts={counts} onChange={onChange} />
+        : <OptionList options={options} selected={selected} counts={counts} onChange={onChange} single={single} />}
       <MenuFooter active={selected.length > 0} onClear={() => onChange([])} />
     </FilterMenu>
   )
@@ -285,38 +356,17 @@ function MultiSelect({ label, options, selected, counts, onChange, disabled, sho
 
 const PLACE_PLURALS: Record<PlaceGroup, string> = { region: 'regions', county: 'counties', location: 'cities' }
 
-interface PlaceSelectProps {
-  options: Record<PlaceGroup, FilterOption[]>
-  filters: FilterOptions
-  counts?: FacetCounts
-  onChange: (group: PlaceGroup, values: string[]) => void
-}
-
-// Searchable checkbox list of one kind of place.
+// Checkbox list of one kind of place.
 function PlaceList({ group, options, filters, counts, onChange, focusSearch }: PlaceSelectProps & { group: PlaceGroup; focusSearch: boolean }) {
-  const [search, setSearch] = useState('')
-  const term = search.trim().toLowerCase()
-  const matching = options[group].filter(o => o.label.toLowerCase().includes(term))
-
   return (
     <>
-      <div style={{ padding: '8px 8px 4px' }}>
-        <input
-          type="text"
-          autoFocus={focusSearch}
-          placeholder={`Search ${PLACE_PLURALS[group]}`}
-          aria-label={`Search ${PLACE_PLURALS[group]}`}
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          style={{ width: '100%', height: '30px', padding: '0 10px', borderRadius: '4px', border: '1px solid var(--border-strong)', background: 'rgb(var(--ink-rgb) / 0.03)', color: 'var(--text-secondary)', fontSize: '12px', outline: 'none', boxSizing: 'border-box' }}
-        />
-      </div>
-      <OptionList
-        options={matching}
+      <SearchableOptionList
+        noun={PLACE_PLURALS[group]}
+        autoFocus={focusSearch}
+        options={options[group]}
         selected={filters[group]}
         counts={counts?.[group]}
         onChange={values => onChange(group, values)}
-        emptyText={term ? 'No matches' : undefined}
       />
       <MenuFooter active={filters[group].length > 0} onClear={() => onChange(group, [])} />
     </>
@@ -428,35 +478,21 @@ function PlaceSelect(props: PlaceSelectProps) {
   )
 }
 
-interface ChipColors { color: string; background: string; border: string }
-
-const tint = (rgb: string, color: string): ChipColors => ({
-  color,
-  background: `rgb(var(${rgb}) / 0.12)`,
-  border: `1px solid rgb(var(${rgb}) / 0.35)`,
-})
-const BLUE_CHIP = tint('--palette-blue-400-rgb', 'var(--text-info)')
-const PINK_CHIP = tint('--palette-pink-500-rgb', 'var(--text-pink)')
-const YELLOW_CHIP = tint('--palette-amber-400-rgb', 'var(--text-warning)')
 const GREY_CHIP: ChipColors = {
   color: 'var(--text-secondary)',
   background: 'rgb(var(--ink-rgb) / 0.08)',
   border: '1px solid rgb(var(--ink-rgb) / 0.18)',
 }
 
-function chipColors(group: FilterGroup, value: string): ChipColors {
-  if (group === 'category') return BLUE_CHIP
-  if (group === 'level') return PINK_CHIP
-  // Full Time matches its blue tag in the job table.
-  if (group === 'jobType') return value === 'Full Time' ? BLUE_CHIP : YELLOW_CHIP
-  return GREY_CHIP
-}
+const chipColors = (color?: FilterColor): ChipColors => color
+  ? { color: color.text, background: `rgb(${color.rgb} / 0.12)`, border: `1px solid rgb(${color.rgb} / 0.35)` }
+  : GREY_CHIP
 
 function FilterChip({ group, option, onRemove }: { group: FilterGroup; option: FilterOption; onRemove: () => void }) {
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', height: '24px', padding: option.icon ? '0 8px 0 3px' : '0 8px 0 10px', borderRadius: '12px', fontSize: '12px', whiteSpace: 'nowrap', ...chipColors(group, option.value) }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', height: '24px', padding: option.icon ? '0 8px 0 3px' : '0 8px 0 10px', borderRadius: '12px', fontSize: '12px', whiteSpace: 'nowrap', ...chipColors(option.color) }}>
       {option.icon && (
-        <span style={{ width: '18px', height: '18px', borderRadius: '50%', background: 'var(--palette-blue-600)', color: 'var(--accent-contrast)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <span style={{ width: '18px', height: '18px', borderRadius: '50%', background: option.color?.solid, color: 'var(--accent-contrast)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {option.icon}
         </span>
       )}
@@ -475,8 +511,6 @@ function FilterChip({ group, option, onRemove }: { group: FilterGroup; option: F
 
 // Each control grows to share the row; the row wraps on narrow screens.
 const controlCell: React.CSSProperties = { flex: '1 1 110px', minWidth: 0 }
-
-export interface JobStat { label: string; value: string }
 
 // Stats line + every filter in one bar across the top of the job list. It sits
 // in a sticky wrapper so it follows the user down the page.
@@ -589,14 +623,15 @@ export function FilterBar({
             {group === 'location' ? (
               <PlaceSelect options={options} filters={filters} counts={counts} onChange={onFilterChange} />
             ) : (
-              <MultiSelect
+              <FilterSelect
                 label={FILTER_LABELS[group]}
                 options={options[group]}
                 selected={filters[group]}
                 counts={counts?.[group]}
                 onChange={values => onFilterChange(group, values)}
                 disabled={group === 'subCategory' && filters.category.length === 0}
-                showSelection={group === 'category'}
+                single={group === 'category'}
+                searchNoun={group === 'subCategory' ? 'sub-categories' : undefined}
               />
             )}
           </div>

@@ -139,9 +139,7 @@ html {
   --palette-violet-600: #7c3aed;
 
   /* pink */
-  --palette-pink-300: #f9a8d4;
   --palette-pink-500: #ec4899;
-  --palette-pink-700: #be185d;
 
   /* rose */
   --palette-rose-500: #f43f5e;
@@ -186,7 +184,6 @@ html {
   --palette-yellow-500-rgb: 234 179 8;
   --palette-violet-500-rgb: 139 92 246;
   --palette-rose-500-rgb: 244 63 94;
-  --palette-pink-500-rgb: 236 72 153;
   --palette-sky-500-rgb: 14 165 233;
   --palette-rust-500-rgb: 200 57 30;
   --palette-discord-500-rgb: 88 101 242;
@@ -250,7 +247,12 @@ html {
   --text-violet: var(--palette-purple-400);
   --text-violet-soft: var(--palette-purple-300);
   --text-warning: var(--palette-amber-400);
-  --text-pink: var(--palette-pink-300);
+
+  /* Filter count badge and checkbox/radio fill. Light grey in both modes, so
+     light mode inherits them. */
+  --badge-surface: var(--palette-neutral-200);
+  --badge-text: var(--palette-neutral-950);
+  --control-accent: var(--palette-neutral-500);
 
   /* Updates page roadmap: the "Short term" dot, and the tint channels for
      each goal status pill (pill text uses --text-warning / -soft / -violet). */
@@ -317,7 +319,6 @@ html[data-dashboard-theme="light"] .theme-dashboard {
   --text-violet: var(--palette-violet-600);
   --text-violet-soft: var(--palette-violet-500);
   --text-warning: var(--palette-amber-700);
-  --text-pink: var(--palette-pink-700);
 
   --roadmap-dot: var(--palette-orange-500);
   --goal-in-progress-rgb: var(--palette-amber-400-rgb);

@@ -6,6 +6,7 @@ import { Job } from '@/lib/types/jobs'
 import { useAuth } from '@/contexts/AuthContext'
 import LinkedInButton from '@/components/ui/LinkedInButton'
 import ApplyButton from '@/components/ui/ApplyButton'
+import LawIcon from '@/components/ui/LawIcon'
 
 interface JobListProps {
   jobs: Job[]
@@ -305,10 +306,11 @@ export function DarkJobCard({
   )
 }
 
-type JobCategory = 'tech' | 'engineering' | 'business' | 'health' | 'science' | 'other'
+type JobCategory = 'tech' | 'engineering' | 'business' | 'health' | 'science' | 'law' | 'other'
 
 function inferCategory(title: string | null): JobCategory {
   const t = (title ?? '').toLowerCase()
+  if (/attorney|lawyer|paralegal|legal|litigation|counsel\b/.test(t)) return 'law'
   if (/software|developer|devops|cloud|data science|machine learning|cyber|security|it |sre|backend|frontend|full.?stack|ai |ml |platform|database|network|infrastructure|sysadmin|systems admin/.test(t)) return 'tech'
   if (/mechanical|electrical|civil|chemical|industrial|manufacturing|embedded|firmware|hardware|structural|aerospace|process engineer/.test(t)) return 'engineering'
   if (/health|medical|nurse|clinical|pharma|bio|patient|therapist|physician|surgery|dental|radiology|care|ehr|hospital/.test(t)) return 'health'
@@ -363,6 +365,11 @@ const CATEGORY_META: Record<JobCategory, { icon: React.ReactNode; color: string;
         <path d="M9 3h6"/><path d="M10 3v6L4.5 18.5A1.7 1.7 0 006 21h12a1.7 1.7 0 001.5-2.5L14 9V3"/><path d="M7.5 15h9"/>
       </svg>
     ),
+  },
+  law: {
+    color: 'var(--text-warning)',
+    bg: 'rgb(var(--palette-amber-400-rgb) / 0.08)',
+    icon: <LawIcon size={16} />,
   },
   other: {
     color: 'var(--text-tertiary)',
