@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { getAnalytics, getSubcategoryTrends } from '@/lib/services/analytics'
 import { fetchAnalyticsCities } from '@/lib/services/cities'
-import { TIMEFRAMES, AnalyticsData, SubcategoryTrendData, CityOption, Field } from '@/lib/types/analytics'
+import { FIELDS, TIMEFRAMES, AnalyticsData, SubcategoryTrendData, CityOption, Field } from '@/lib/types/analytics'
 import {
   FieldSelector,
   LocationFilter,
@@ -28,7 +28,6 @@ const compactSideColStyle: React.CSSProperties = { flex: '1 1 280px', minWidth: 
 // Remembers the last field the user viewed, so leaving and coming back to
 // analytics doesn't reset to Tech.
 const FIELD_STORAGE_KEY = 'analyticsField'
-const FIELDS: readonly Field[] = ['tech', 'engineering', 'business', 'health', 'science']
 const isField = (v: string | null): v is Field => v !== null && (FIELDS as readonly string[]).includes(v)
 
 // Soft cache for city + timeframe: kept while the user moves between tabs (and on

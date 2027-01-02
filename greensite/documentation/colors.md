@@ -82,6 +82,8 @@ raw `--palette-*` neutrals or white. Dashboard-only roles beyond the shared set:
 | `--text-soft` | text between secondary and tertiary |
 | `--chart-axis`, `--chart-grid`, `--chart-tooltip-border` | Recharts |
 | `--text-danger`, `--text-success`, `--text-brand`, `--text-info`, `--text-violet`, `--text-warning` (+ `-soft` variants) | status and category text |
+| `--badge-surface`, `--badge-text` | filter count badge (light grey in both modes) |
+| `--control-accent` | checkbox / radio fill |
 | `--roadmap-dot` | Updates page "Short term" header dot |
 | `--goal-in-progress-rgb`, `--goal-planned-rgb`, `--goal-exploring-rgb` | Updates page status pill tints: `rgb(var(--goal-planned-rgb) / 0.12)` |
 

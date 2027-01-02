@@ -1,6 +1,6 @@
 import { Database } from '@/lib/supabase'
 
-export type Field = 'tech' | 'engineering' | 'business' | 'health' | 'science'
+export type Field = 'tech' | 'engineering' | 'business' | 'health' | 'science' | 'law'
 
 export type SubcategoryTrendRow = 
   Pick<Database['public']['Tables']['job_postings_ingest']['Row'], 'created_at'> & {
@@ -19,7 +19,7 @@ export const TIMEFRAME_DAYS: Record<string, number> = {
   '1year': 365,
 }
 
-export const FIELDS: Field[] = ['tech', 'engineering', 'business', 'health', 'science']
+export const FIELDS: Field[] = ['tech', 'engineering', 'business', 'health', 'science', 'law']
 
 /** 'tech' -> 'Tech', the form stored in job_field_counts.category. */
 export function fieldToCategory(field: Field): string {

@@ -482,6 +482,7 @@ const CATEGORY_OPTIONS: DropdownOption[] = [
   { label: 'Health', value: 'Health' },
   { label: 'Business', value: 'Business' },
   { label: 'Science', value: 'Science' },
+  { label: 'Law', value: 'Law' },
 ]
 
 const LEVEL_OPTIONS: DropdownOption[] = [
