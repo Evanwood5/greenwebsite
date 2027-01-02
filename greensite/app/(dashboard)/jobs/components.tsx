@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useState, useEffect, useId, useRef } from 'react'
+import { createContext, useContext, useState, useEffect, useRef } from 'react'
 import LawIcon from '@/components/ui/LawIcon'
 import { ChipColors, FILTER_GROUPS, FacetCounts, FilterColor, FilterGroup, FilterOption, FilterOptions, JOB_CATEGORIES, JobStat, PLACE_GROUPS, PlaceGroup, PlaceSelectProps } from '@/lib/types/jobs'
 
@@ -228,18 +228,49 @@ function MenuFooter({ active, onClear }: { active: boolean; onClear: () => void 
   )
 }
 
-// Checkbox list, or radio buttons when only one may be picked. Picks apply right away.
-function OptionList({ options, selected, counts, onChange, single, emptyText = 'No options' }: {
+const optionRow = (option: FilterOption, picked: boolean): React.CSSProperties => ({
+  width: '100%',
+  display: 'flex',
+  alignItems: 'center',
+  gap: '8px',
+  padding: '7px 8px',
+  border: 'none',
+  borderRadius: '4px',
+  fontSize: '12px',
+  textAlign: 'left',
+  background: picked ? `rgb(${option.color?.rgb ?? 'var(--ink-rgb)'} / ${option.color ? 0.14 : 0.08})` : undefined,
+  color: picked ? 'var(--text-strong)' : 'var(--text-secondary)',
+  cursor: 'pointer',
+})
+
+const optionHover = (picked: boolean) => picked ? undefined : 'hover:bg-[var(--surface-hover)]'
+
+// Icon (or color dot), name and job count of one option.
+function OptionContent({ option, counts }: { option: FilterOption; counts?: Record<string, number> }) {
+  return (
+    <>
+      {option.icon && <span style={{ flexShrink: 0, color: option.color?.text ?? 'var(--text-soft)', display: 'flex' }}>{option.icon}</span>}
+      {option.color && !option.icon && <span style={{ flexShrink: 0, width: '8px', height: '8px', borderRadius: '50%', background: option.color.solid }} />}
+      <span style={{ flex: 1, minWidth: 0 }}>{option.label}</span>
+      {counts && (
+        <span style={{ flexShrink: 0, color: 'var(--text-soft)', fontSize: '11px', fontVariantNumeric: 'tabular-nums' }}>
+          {(counts[option.value] ?? 0).toLocaleString()}
+        </span>
+      )}
+    </>
+  )
+}
+
+// Checkbox list. Picks apply right away.
+function OptionList({ options, selected, counts, onChange, emptyText = 'No options' }: {
   options: FilterOption[]
   selected: string[]
   counts?: Record<string, number>
   onChange: (values: string[]) => void
-  single?: boolean
   emptyText?: string
 }) {
-  const radioName = useId()
   const toggleValue = (value: string) =>
-    onChange(single ? [value] : selected.includes(value) ? selected.filter(v => v !== value) : [...selected, value])
+    onChange(selected.includes(value) ? selected.filter(v => v !== value) : [...selected, value])
 
   return (
     <div style={{ maxHeight: '280px', overflowY: 'auto', padding: '4px' }}>
@@ -249,37 +280,43 @@ function OptionList({ options, selected, counts, onChange, single, emptyText = '
       {options.map(opt => {
         const checked = selected.includes(opt.value)
         return (
-          <label
-            key={opt.value}
-            className={checked ? undefined : 'hover:bg-[var(--surface-hover)]'}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '7px 8px',
-              borderRadius: '4px',
-              fontSize: '12px',
-              background: checked ? `rgb(${opt.color?.rgb ?? 'var(--ink-rgb)'} / ${opt.color ? 0.14 : 0.08})` : undefined,
-              color: checked ? 'var(--text-strong)' : 'var(--text-secondary)',
-              cursor: 'pointer',
-            }}
-          >
+          <label key={opt.value} className={optionHover(checked)} style={optionRow(opt, checked)}>
             <input
-              type={single ? 'radio' : 'checkbox'}
-              name={single ? radioName : undefined}
+              type="checkbox"
               checked={checked}
               onChange={() => toggleValue(opt.value)}
               style={{ flexShrink: 0, width: '13px', height: '13px', margin: 0, accentColor: opt.color?.solid ?? 'var(--control-accent)', cursor: 'pointer' }}
             />
-            {opt.icon && <span style={{ flexShrink: 0, color: opt.color?.text ?? 'var(--text-soft)', display: 'flex' }}>{opt.icon}</span>}
-            {opt.color && !opt.icon && <span style={{ flexShrink: 0, width: '8px', height: '8px', borderRadius: '50%', background: opt.color.solid }} />}
-            <span style={{ flex: 1, minWidth: 0 }}>{opt.label}</span>
-            {counts && (
-              <span style={{ flexShrink: 0, color: 'var(--text-soft)', fontSize: '11px', fontVariantNumeric: 'tabular-nums' }}>
-                {(counts[opt.value] ?? 0).toLocaleString()}
-              </span>
-            )}
+            <OptionContent option={opt} counts={counts} />
           </label>
+        )
+      })}
+    </div>
+  )
+}
+
+// Pick-one list: clicking anywhere on a row picks it and closes the menu.
+function SingleOptionList({ options, selected, counts, onChange }: {
+  options: FilterOption[]
+  selected: string[]
+  counts?: Record<string, number>
+  onChange: (values: string[]) => void
+}) {
+  const { close } = useContext(MenuContext)
+
+  const handlePick = (value: string) => {
+    if (!selected.includes(value)) onChange([value])
+    close()
+  }
+
+  return (
+    <div style={{ padding: '4px' }}>
+      {options.map(opt => {
+        const picked = selected.includes(opt.value)
+        return (
+          <button key={opt.value} type="button" aria-pressed={picked} onClick={() => handlePick(opt.value)} className={optionHover(picked)} style={optionRow(opt, picked)}>
+            <OptionContent option={opt} counts={counts} />
+          </button>
         )
       })}
     </div>
@@ -346,9 +383,13 @@ function FilterSelect({ label, options, selected, counts, onChange, disabled, si
       disabled={disabled}
     >
       <div style={menuHeader}>{single ? 'Select one' : 'Select one or more'}</div>
-      {searchNoun
-        ? <SearchableOptionList noun={searchNoun} autoFocus options={options} selected={selected} counts={counts} onChange={onChange} />
-        : <OptionList options={options} selected={selected} counts={counts} onChange={onChange} single={single} />}
+      {single ? (
+        <SingleOptionList options={options} selected={selected} counts={counts} onChange={onChange} />
+      ) : searchNoun ? (
+        <SearchableOptionList noun={searchNoun} autoFocus options={options} selected={selected} counts={counts} onChange={onChange} />
+      ) : (
+        <OptionList options={options} selected={selected} counts={counts} onChange={onChange} />
+      )}
       <MenuFooter active={selected.length > 0} onClear={() => onChange([])} />
     </FilterMenu>
   )
