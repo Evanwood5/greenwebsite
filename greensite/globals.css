@@ -248,6 +248,12 @@ html {
   --text-violet-soft: var(--palette-purple-300);
   --text-warning: var(--palette-amber-400);
 
+  /* Filter count badge and checkbox/radio fill. Light grey in both modes, so
+     light mode inherits them. */
+  --badge-surface: var(--palette-neutral-200);
+  --badge-text: var(--palette-neutral-950);
+  --control-accent: var(--palette-neutral-500);
+
   /* Updates page roadmap: the "Short term" dot, and the tint channels for
      each goal status pill (pill text uses --text-warning / -soft / -violet). */
   --roadmap-dot: var(--palette-orange-500);

@@ -5,7 +5,7 @@ import { listTrackedCompanies, getMatchedJobs } from '@/lib/services/tracking'
 import { getSavedJobs } from '@/lib/services/savedJobs'
 import { fetchAllMichiganCities } from '@/lib/services/cities'
 import { fetchTrackedCompanies } from '@/lib/services/companies'
-import { getFieldMaps } from '@/lib/services/jobs'
+import { fetchJobFacetRows, getFieldMaps } from '@/lib/services/jobs'
 
 // Every piece of dashboard data that's cached between tab switches. Keys include
 // the user id so one user's data is never shown to another.
@@ -33,6 +33,9 @@ export const savedJobsResource = (userId: string) =>
 
 // Field id -> category / subcategory, for job card icons and subcategory tags.
 export const fieldMapsResource = defineResource('fieldMaps', getFieldMaps)
+
+// Filter columns of every listed job, for the option counts on the Jobs page.
+export const jobFacetsResource = defineResource('jobFacets', fetchJobFacetRows)
 
 export const michiganCitiesResource = defineResource('michiganCities', fetchAllMichiganCities)
 
